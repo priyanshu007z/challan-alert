@@ -375,35 +375,43 @@
       return results;
     }
 
+    function nominatimSearch(q, opts) {
+      var url = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
+        encodeURIComponent(q) + '&limit=5&countrycodes=in&addressdetails=1';
+      return fetch(url, opts).then(function(r) { return r.json(); }).catch(function() { return []; });
+    }
+
+    function photonSearch(q, opts) {
+      var url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) +
+        '&limit=5&lang=en&lat=25.3&lon=83.0';
+      return fetch(url, opts).then(function(r) { return r.json(); }).then(function(data) {
+        if (!data || !data.features) return [];
+        return data.features.map(function(f) {
+          var p = f.properties || {};
+          var c = f.geometry ? f.geometry.coordinates : [0,0];
+          var parts = [p.name, p.street, p.city || p.county, p.state].filter(Boolean);
+          return { lat: c[1], lon: c[0], display_name: parts.join(', '), type: p.osm_value || p.type || 'place', address: { state: p.state, country: p.country, city: p.city, county: p.county } };
+        });
+      }).catch(function() { return []; });
+    }
+
     function geocodeSearch(query) {
       if (currentAbort) currentAbort.abort();
       var controller = new AbortController();
       currentAbort = controller;
-
-      var localUrl = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
-        encodeURIComponent(query + ' Varanasi Uttar Pradesh') +
-        '&limit=5&countrycodes=in&addressdetails=1';
-
-      var broadUrl = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
-        encodeURIComponent(query + ' Uttar Pradesh India') +
-        '&limit=5&countrycodes=in&addressdetails=1';
-
-      var globalUrl = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
-        encodeURIComponent(query) +
-        '&limit=5&countrycodes=in&addressdetails=1';
-
       var opts = { signal: controller.signal, headers: { 'Accept-Language': 'en,hi' } };
+      var optsPhoton = { signal: controller.signal };
+      var stop = ['of','the','and','in','at','on','for','to','a','an'];
+      var words = query.split(/\s+/).filter(function(w) { return stop.indexOf(w.toLowerCase()) === -1; });
+      var shortQ = words.length > 2 ? words.slice(0, 2).join(' ') : query;
 
-      return fetch(localUrl, opts)
-        .then(function(r) { return r.json(); })
-        .then(function(results) {
-          if (results && results.length > 0) return results;
-          return fetch(broadUrl, opts).then(function(r) { return r.json(); });
-        })
-        .then(function(results) {
-          if (results && results.length > 0) return results;
-          return fetch(globalUrl, opts).then(function(r) { return r.json(); });
-        })
+      return nominatimSearch(query + ' Varanasi Uttar Pradesh', opts)
+        .then(function(r) { if (r && r.length) return r; return nominatimSearch(query + ' Uttar Pradesh India', opts); })
+        .then(function(r) { if (r && r.length) return r; return nominatimSearch(query, opts); })
+        .then(function(r) { if (r && r.length) return r; return photonSearch(query + ' Uttar Pradesh', optsPhoton); })
+        .then(function(r) { if (r && r.length) return r; return photonSearch(query, optsPhoton); })
+        .then(function(r) { if (r && r.length) return r; if (shortQ !== query) return nominatimSearch(shortQ + ' Uttar Pradesh', opts); return []; })
+        .then(function(r) { if (r && r.length) return r; if (shortQ !== query) return photonSearch(shortQ, optsPhoton); return []; })
         .catch(function() { return []; });
     }
 
