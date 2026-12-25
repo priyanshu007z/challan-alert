@@ -67,6 +67,7 @@ MIN_DIST_M = 500
 MEMORY_FILE = Path(__file__).parent / 'memory.json'
 
 VALID_DISTRICTS = {
+    # Uttar Pradesh
     'varanasi', 'chandauli', 'jaunpur', 'mirzapur', 'sonbhadra', 'bhadohi',
     'ghazipur', 'lucknow', 'kanpur', 'prayagraj', 'noida', 'ghaziabad',
     'meerut', 'agra', 'mathura', 'aligarh', 'saharanpur', 'muzaffarnagar',
@@ -76,6 +77,58 @@ VALID_DISTRICTS = {
     'fatehpur', 'basti', 'mau', 'kushinagar', 'maharajganj', 'hardoi',
     'shahjahanpur', 'rampur', 'mainpuri', 'hathras', 'sambhal', 'hapur',
     'shamli', 'baghpat', 'pilibhit', 'bijnor',
+    'budaun', 'lakhimpur_kheri', 'amroha', 'bahraich', 'shravasti', 'banda',
+    'hamirpur', 'mahoba', 'lalitpur', 'chitrakoot', 'kasganj', 'farrukhabad',
+    'kannauj', 'auraiya', 'etah', 'robertsganj',
+    # Delhi
+    'new_delhi', 'south_delhi', 'east_delhi', 'west_delhi', 'north_delhi',
+    'dwarka', 'rohini',
+    # Haryana
+    'gurugram', 'faridabad', 'panipat', 'karnal', 'hisar', 'sonipat',
+    'ambala', 'rohtak', 'rewari',
+    # Rajasthan
+    'jaipur', 'jodhpur', 'udaipur', 'kota', 'ajmer', 'bikaner', 'alwar',
+    'sikar', 'bhilwara',
+    # Maharashtra
+    'mumbai', 'pune', 'nagpur', 'nashik', 'thane', 'aurangabad', 'solapur',
+    'kolhapur', 'navi_mumbai',
+    # Karnataka
+    'bangalore', 'mysore', 'hubli', 'mangalore', 'belgaum', 'dharwad', 'shimoga',
+    # Tamil Nadu
+    'chennai', 'coimbatore', 'madurai', 'salem', 'tiruchirappalli', 'erode',
+    'tirunelveli', 'vellore',
+    # Telangana
+    'hyderabad', 'warangal', 'nizamabad', 'karimnagar', 'khammam', 'secunderabad',
+    # Gujarat
+    'ahmedabad', 'surat', 'vadodara', 'rajkot', 'gandhinagar', 'bhavnagar', 'jamnagar',
+    # Madhya Pradesh
+    'bhopal', 'indore', 'jabalpur', 'gwalior', 'ujjain', 'sagar', 'rewa',
+    # West Bengal
+    'kolkata', 'howrah', 'durgapur', 'siliguri', 'asansol', 'kharagpur',
+    # Bihar
+    'patna', 'gaya', 'muzaffarpur', 'bhagalpur', 'darbhanga', 'purnia',
+    # Punjab
+    'chandigarh', 'ludhiana', 'amritsar', 'jalandhar', 'patiala', 'bathinda', 'mohali',
+    # Uttarakhand
+    'dehradun', 'haridwar', 'rishikesh', 'haldwani', 'roorkee', 'rudrapur',
+    # Jharkhand
+    'ranchi', 'jamshedpur', 'dhanbad', 'bokaro', 'hazaribagh',
+    # Chhattisgarh
+    'raipur', 'bilaspur', 'durg', 'bhilai', 'korba',
+    # Odisha
+    'bhubaneswar', 'cuttack', 'rourkela', 'berhampur', 'sambalpur',
+    # Kerala
+    'kochi', 'thiruvananthapuram', 'kozhikode', 'thrissur', 'kollam',
+    # Andhra Pradesh
+    'visakhapatnam', 'vijayawada', 'tirupati', 'guntur', 'nellore', 'kakinada',
+    # Assam
+    'guwahati', 'dibrugarh', 'silchar', 'jorhat',
+    # Goa
+    'panaji', 'margao', 'vasco', 'vasco_da_gama', 'mapusa',
+    # Jammu & Kashmir
+    'srinagar', 'jammu',
+    # Himachal Pradesh
+    'shimla', 'manali', 'dharamshala', 'mandi',
 }
 
 UA_LIST = [
@@ -776,17 +829,82 @@ def is_dup(lat, lng, existing):
 
 
 ID_PREFIX = {
+    # UP
     'lucknow': 'lko', 'varanasi': 'vns', 'kanpur': 'knp', 'agra': 'agr',
     'prayagraj': 'pyg', 'noida': 'nda', 'ghaziabad': 'gzb', 'meerut': 'mrt',
     'gorakhpur': 'grk', 'bareilly': 'brl', 'aligarh': 'alg', 'moradabad': 'mbd',
-    'mumbai': 'mum', 'pune': 'pun', 'bangalore': 'blr', 'chennai': 'che',
-    'hyderabad': 'hyd', 'kolkata': 'kol', 'delhi': 'del', 'jaipur': 'jai',
-    'bhopal': 'bpl', 'ahmedabad': 'amd', 'patna': 'pat', 'chandigarh': 'chd',
-    'dehradun': 'ddn', 'gurugram': 'ggn', 'faridabad': 'fbd', 'ranchi': 'rnc',
-    'guwahati': 'gwh', 'kochi': 'kch', 'bhubaneswar': 'bbr', 'raipur': 'rpr',
     'sonbhadra': 'snb', 'mirzapur': 'mzp', 'jaunpur': 'jnp', 'chandauli': 'chl',
     'bhadohi': 'bhd', 'ghazipur': 'ghz', 'azamgarh': 'azm', 'ballia': 'bla',
     'jhansi': 'jhs', 'mathura': 'mth', 'ayodhya': 'ayd', 'sultanpur': 'slp',
+    'pratapgarh': 'ptg', 'etawah': 'etw', 'firozabad': 'frz', 'barabanki': 'brb',
+    'sitapur': 'stp', 'unnao': 'unn', 'rae_bareli': 'rae', 'fatehpur': 'ftp',
+    'basti': 'bst', 'mau': 'mau', 'kushinagar': 'ksh', 'maharajganj': 'mgj',
+    'hardoi': 'hrd', 'shahjahanpur': 'sjp', 'rampur': 'rmp', 'mainpuri': 'mnp',
+    'hathras': 'hth', 'sambhal': 'smb', 'hapur': 'hpr', 'shamli': 'sml',
+    'baghpat': 'bgp', 'pilibhit': 'plb', 'bijnor': 'bjn', 'bulandshahr': 'bls',
+    'muzaffarnagar': 'mzn', 'saharanpur': 'shr', 'deoria': 'deo',
+    # Delhi
+    'new_delhi': 'ndl', 'south_delhi': 'sdl', 'east_delhi': 'edl',
+    'west_delhi': 'wdl', 'north_delhi': 'nrd', 'dwarka': 'dwk', 'rohini': 'rhn',
+    # Haryana
+    'gurugram': 'ggn', 'faridabad': 'fbd', 'panipat': 'pnp', 'karnal': 'krn',
+    'hisar': 'hsr', 'sonipat': 'snp', 'ambala': 'amb', 'rohtak': 'rtk', 'rewari': 'rwr',
+    # Rajasthan
+    'jaipur': 'jai', 'jodhpur': 'jdp', 'udaipur': 'udp', 'kota': 'kot',
+    'ajmer': 'ajm', 'bikaner': 'bkn', 'alwar': 'alw', 'sikar': 'skr', 'bhilwara': 'bhl',
+    # Maharashtra
+    'mumbai': 'mum', 'pune': 'pun', 'nagpur': 'ngp', 'nashik': 'nsk',
+    'thane': 'thn', 'aurangabad': 'aur', 'solapur': 'slr', 'kolhapur': 'klp',
+    'navi_mumbai': 'nvm',
+    # Karnataka
+    'bangalore': 'blr', 'mysore': 'mys', 'hubli': 'hbl', 'mangalore': 'mgl',
+    'belgaum': 'blg', 'dharwad': 'dhw', 'shimoga': 'shm',
+    # Tamil Nadu
+    'chennai': 'che', 'coimbatore': 'cbe', 'madurai': 'mdu', 'salem': 'slm',
+    'tiruchirappalli': 'trc', 'erode': 'erd', 'tirunelveli': 'tnv', 'vellore': 'vlr',
+    # Telangana
+    'hyderabad': 'hyd', 'warangal': 'wrg', 'nizamabad': 'nzb',
+    'karimnagar': 'kmn', 'khammam': 'khm', 'secunderabad': 'sec',
+    # Gujarat
+    'ahmedabad': 'amd', 'surat': 'srt', 'vadodara': 'vdr', 'rajkot': 'rjk',
+    'gandhinagar': 'gng', 'bhavnagar': 'bvn', 'jamnagar': 'jmn',
+    # Madhya Pradesh
+    'bhopal': 'bpl', 'indore': 'idr', 'jabalpur': 'jab', 'gwalior': 'gwl',
+    'ujjain': 'ujn', 'sagar': 'sgr', 'rewa': 'rew',
+    # West Bengal
+    'kolkata': 'kol', 'howrah': 'hwr', 'durgapur': 'dgp', 'siliguri': 'slg',
+    'asansol': 'asn', 'kharagpur': 'kgp',
+    # Bihar
+    'patna': 'pat', 'gaya': 'gay', 'muzaffarpur': 'mfp', 'bhagalpur': 'bgp2',
+    'darbhanga': 'dbg', 'purnia': 'prn',
+    # Punjab
+    'chandigarh': 'chd', 'ludhiana': 'ldh', 'amritsar': 'asr', 'jalandhar': 'jlr',
+    'patiala': 'ptl', 'bathinda': 'btd', 'mohali': 'mhl',
+    # Uttarakhand
+    'dehradun': 'ddn', 'haridwar': 'hdw', 'rishikesh': 'rsk', 'haldwani': 'hld',
+    'roorkee': 'rkk', 'rudrapur': 'rdp',
+    # Jharkhand
+    'ranchi': 'rnc', 'jamshedpur': 'jsp', 'dhanbad': 'dnb', 'bokaro': 'bkr',
+    'hazaribagh': 'hzb',
+    # Chhattisgarh
+    'raipur': 'rpr', 'bilaspur': 'bsp', 'durg': 'drg', 'bhilai': 'bli', 'korba': 'krb',
+    # Odisha
+    'bhubaneswar': 'bbr', 'cuttack': 'ctk', 'rourkela': 'rkl', 'berhampur': 'bhp',
+    'sambalpur': 'sbp',
+    # Kerala
+    'kochi': 'kch', 'thiruvananthapuram': 'tvm', 'kozhikode': 'kzk',
+    'thrissur': 'tsr', 'kollam': 'klm',
+    # Andhra Pradesh
+    'visakhapatnam': 'vsp', 'vijayawada': 'vjw', 'tirupati': 'trp',
+    'guntur': 'gnt', 'nellore': 'nlr', 'kakinada': 'kkd',
+    # Assam
+    'guwahati': 'gwh', 'dibrugarh': 'dbr', 'silchar': 'slc', 'jorhat': 'jrh',
+    # Goa
+    'panaji': 'pnj', 'margao': 'mrg', 'vasco': 'vsc', 'mapusa': 'mps',
+    # J&K
+    'srinagar': 'srn', 'jammu': 'jmu',
+    # Himachal Pradesh
+    'shimla': 'sml2', 'manali': 'mnl', 'dharamshala': 'dms', 'mandi': 'mnd',
 }
 
 
