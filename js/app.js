@@ -129,9 +129,10 @@
 
   // ---- MAP INITIALIZATION ----
   function initMap() {
+    var savedView = JSON.parse(localStorage.getItem('lastMapView') || 'null');
     state.map = L.map('map', {
-      center: [25.3176, 83.0056],
-      zoom: 13,
+      center: savedView ? [savedView.lat, savedView.lng] : [25.3176, 83.0056],
+      zoom: savedView ? savedView.zoom : 13,
       zoomControl: false,
       attributionControl: true
     });
@@ -170,6 +171,12 @@
 
     // Scale bar
     L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(state.map);
+
+    // Save map position
+    state.map.on('moveend', function() {
+      var c = state.map.getCenter();
+      localStorage.setItem('lastMapView', JSON.stringify({ lat: c.lat, lng: c.lng, zoom: state.map.getZoom() }));
+    });
 
     state.map.on('click', function(e) {
       if (state.reportMode) {
@@ -1033,6 +1040,7 @@
       function(pos) {
         state.gpsActive = true;
         state.userPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        state.gpsAccuracy = pos.coords.accuracy;
         state.speed = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
         state.heading = pos.coords.heading;
         if (state.tripStart && state.speed > (state.tripMaxSpeed || 0)) state.tripMaxSpeed = state.speed;
@@ -1101,7 +1109,12 @@
 
       state.userPulse = L.marker(pos, { icon: pulseIcon, interactive: false, zIndexOffset: -1 }).addTo(state.map);
       state.userMarker = L.marker(pos, { icon: userIcon, zIndexOffset: 1000 }).addTo(state.map);
-      state.userMarker.bindPopup('<div style="padding:8px;color:#333;font-size:13px;font-weight:600">You are here</div>');
+      state.userMarker.bindPopup(function() {
+        var acc = state.gpsAccuracy ? Math.round(state.gpsAccuracy) + 'm accuracy' : '';
+        var spd = state.speed > 0 ? ' | ' + state.speed + ' km/h' : '';
+        return '<div style="padding:8px;color:#333;font-size:13px;font-weight:600">You are here</div>' +
+          (acc ? '<div style="padding:0 8px 8px;color:#666;font-size:11px">' + acc + spd + '</div>' : '');
+      });
 
       state.alertRadius = L.circle(pos, {
         radius: state.settings.alertDistance,
