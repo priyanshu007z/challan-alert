@@ -292,6 +292,7 @@
       '<div class="popup-info-row"><i class="fa-solid fa-clock"></i> ' + spot.activeHours + '</div>' +
       '<div class="popup-info-row"><i class="fa-solid fa-map-pin"></i> ' + (dist ? dist.label : spot.district) + '</div>' +
       '<div class="popup-info-row"><i class="fa-solid fa-database"></i> ' + spot.source + '</div>' +
+      (spot.areaContext ? '<div class="popup-info-row"><i class="fa-solid fa-map-location-dot" style="color:#00bcd4"></i> Near: ' + spot.areaContext + '</div>' : '') +
       '<div class="popup-info-row"><i class="fa-solid fa-location-dot" style="color:#4285f4"></i> <span style="font-size:10px;color:#8892a4;cursor:pointer" onclick="window.challanApp.copyCoords(' + spot.lat + ',' + spot.lng + ')">' + spot.lat.toFixed(6) + ', ' + spot.lng.toFixed(6) + ' <i class="fa-regular fa-copy"></i></span></div>' +
       '<div class="popup-info-row">' +
         '<span class="spot-card-badge ' + severityClass + '">' + spot.severity + ' risk</span>' +
@@ -1046,6 +1047,16 @@
 
       searchResults.querySelectorAll('.search-result-item').forEach(function(item) {
         item.addEventListener('click', function() {
+          // Save to search history
+          var searchHistory = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+          var name = this.querySelector('.search-result-name');
+          if (name) {
+            searchHistory = searchHistory.filter(function(h) { return h !== name.textContent; });
+            searchHistory.unshift(name.textContent);
+            if (searchHistory.length > 10) searchHistory = searchHistory.slice(0, 10);
+            localStorage.setItem('searchHistory', JSON.stringify(searchHistory));
+          }
+
           var type = this.dataset.type;
           if (type === 'spot') {
             var spotId = this.dataset.id;
@@ -1116,6 +1127,25 @@
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
     document.getElementById('searchInputMobile').addEventListener('input', debounceSearch);
 
+    // Show search history on focus when empty
+    function showSearchHistory(input) {
+      input.addEventListener('focus', function() {
+        if (this.value.trim()) return;
+        var history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+        if (history.length === 0) return;
+        var html = '<div class="search-results-section"><i class="fa-solid fa-clock-rotate-left"></i> Recent Searches</div>';
+        history.forEach(function(h) {
+          html += '<div class="search-result-item" onclick="document.getElementById(\'searchInput\').value=\'' + h.replace(/'/g, "\\'") + '\';document.getElementById(\'searchInput\').dispatchEvent(new Event(\'input\'))">' +
+            '<div class="search-result-icon" style="background:#78909c"><i class="fa-solid fa-clock-rotate-left"></i></div>' +
+            '<div class="search-result-info"><div class="search-result-name">' + h + '</div></div></div>';
+        });
+        searchResults.innerHTML = html;
+        searchResults.classList.add('open');
+      });
+    }
+    showSearchHistory(document.getElementById('searchInput'));
+    showSearchHistory(document.getElementById('searchInputMobile'));
+
     document.addEventListener('click', function(e) {
       if (!e.target.closest('.search-container')) {
         searchResults.classList.remove('open');
@@ -1162,7 +1192,13 @@
         updateUserMarker();
         updateSpeedDisplay();
         checkProximityAlerts();
-        updateSpotList();
+        // Debounce spot list updates during GPS to avoid excessive DOM writes
+        if (!state._spotListTimer) {
+          state._spotListTimer = setTimeout(function() {
+            updateSpotList();
+            state._spotListTimer = null;
+          }, 2000);
+        }
 
         document.getElementById('btnGPS').classList.add('gps-active');
 
