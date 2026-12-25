@@ -117,8 +117,7 @@ RELEVANCE_KEYWORDS = [
     'traffic violation', 'penalty', 'seized', 'impounded',
     'challan drive', 'enforcement', 'traffic rule',
     'radar', 'speed trap', 'speed detection',
-    # Hindi
-    'challan', 'jurmana', 'traffic', 'police checking',
+    'jurmana', 'police checking',
 ]
 
 CATEGORY_KEYWORDS = {
@@ -386,10 +385,12 @@ def _valid_loc_name(name):
 
 
 def clean_description(desc):
-    """Strip HTML tags and clean up description text."""
+    """Strip HTML tags, entities, and URLs from description text."""
     text = re.sub(r'<[^>]+>', '', desc)
+    text = re.sub(r'&[a-zA-Z]+;|&#\d+;', ' ', text)  # strip &nbsp; etc
     text = re.sub(r'https?://\S+', '', text)
     text = re.sub(r'\s+', ' ', text).strip()
+    text = text.replace("'", "\\'")
     if len(text) < 10:
         return 'AI-discovered challan spot'
     return text[:250]
@@ -494,14 +495,18 @@ class LocationExtractor:
 # WEB SEARCH ENGINES (all free, no API keys)
 # ============================================================
 
+_shared_session = None
+
 def _session():
-    s = requests.Session()
-    s.headers.update({
-        'User-Agent': random.choice(UA_LIST),
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9,hi;q=0.8',
-    })
-    return s
+    global _shared_session
+    if _shared_session is None:
+        _shared_session = requests.Session()
+        _shared_session.headers.update({
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.9,hi;q=0.8',
+        })
+    _shared_session.headers['User-Agent'] = random.choice(UA_LIST)
+    return _shared_session
 
 
 def search_ddg(query, n=8):
@@ -642,63 +647,28 @@ def unlimited_search(area, state=''):
     """
     all_results = []
 
-    # Phase 1: Broad unrestricted queries via ALL engines (DDG + Bing + Google News)
-    broad_queries = [
-        f'"{area}" traffic challan camera speed police',
-        f'"{area}" speed camera hidden camera location',
-        f'"{area}" got challaned fined traffic police where',
-        f'"{area}" traffic police checking nakabandi location spot',
-        f'"{area}" ITMS ANPR camera e-challan location',
-        f'"{area}" speed trap radar gun interceptor',
-        f'"{area}" traffic camera installation location CCTV',
-        f'"{area}" challan kahan lagta hai',
-        f'"{area}" avoid challan route traffic police',
-        f'"{area}" drunk driving checking helmet checking spot',
+    # Phase 1: Core queries via all engines (3 queries × 3 engines = 9 calls)
+    core_queries = [
+        f'"{area}" traffic challan camera speed police checking location',
+        f'"{area}" ITMS ANPR speed camera e-challan hidden camera',
+        f'"{area}" traffic police nakabandi checkpoint spot fined',
     ]
-    for q in broad_queries:
+    for q in core_queries:
         all_results.extend(multi_search(q))
-        time.sleep(random.uniform(1.5, 3))
+        time.sleep(random.uniform(1, 2))
 
-    # Phase 2: User experience / review queries — no site: restrictions
-    experience_queries = [
-        f'"{area}" "got fined" OR "got challaned" OR "caught by" traffic',
-        f'"{area}" "speed camera" OR "hidden camera" experience',
-        f'"{area}" road trip traffic police experience review',
-        f'"{area}" "police was checking" OR "police were checking" location',
-        f'"{area}" "be careful" OR "beware" traffic police camera',
-        f'"{area}" highway "speed limit" camera fine',
+    # Phase 2: Supplementary DDG-only queries (4 calls)
+    extra_queries = [
+        f'"{area}" "got challaned" OR "speed camera" OR "hidden camera" location',
+        f'"{area}" challan kahan lagta hai police checking',
+        f'"{area}" smart city ITMS camera installation ANPR',
+        f'"{area}" highway "speed limit" camera fine radar',
     ]
-    for q in experience_queries:
+    for q in extra_queries:
         r = _ddg_search(q)
         if r:
             all_results.extend(r)
-        time.sleep(random.uniform(2, 4))
-
-    # Phase 3: Hindi / regional language queries
-    hindi_queries = [
-        f'"{area}" challan kaha kaha lagta hai police',
-        f'"{area}" traffic police kahan check karte',
-        f'"{area}" speed camera kahan hai location',
-        f'"{area}" nakabandi checking kahan hota hai',
-    ]
-    for q in hindi_queries:
-        r = _ddg_search(q)
-        if r:
-            all_results.extend(r)
-        time.sleep(random.uniform(2, 4))
-
-    # Phase 4: Infrastructure / smart city / govt data
-    infra_queries = [
-        f'"{area}" smart city ITMS camera installation',
-        f'"{area}" ANPR number plate recognition camera',
-        f'"{area}" traffic management system camera location',
-        f'"{area}" e-challan camera address installation 2024 2025 2026',
-    ]
-    for q in infra_queries:
-        r = _ddg_search(q)
-        if r:
-            all_results.extend(r)
-        time.sleep(random.uniform(2, 4))
+        time.sleep(random.uniform(1, 2))
 
     log.info(f'    Total raw results from all sources: {len(all_results)}')
     return _dedup(all_results)
@@ -1035,8 +1005,15 @@ def run_cycle(memory):
 
                 loc_name = loc['name'] if not loc.get('direct') else ("Spot at %.4f,%.4f" % (lat, lng))
                 if not loc.get('direct') and not _valid_loc_name(loc_name):
-                    loc_name = area  # fall back to area name
-                spot_name = ("%s - %s" % (loc_name, area))[:80] if not loc.get('direct') else loc_name
+                    loc_name = area
+                # Avoid redundant names like "Ghaziabad - Ghaziabad"
+                if not loc.get('direct'):
+                    if loc_name.lower().strip() == area.lower().strip():
+                        spot_name = ("%s Challan Spot" % area)[:80]
+                    else:
+                        spot_name = ("%s - %s" % (loc_name, area))[:80]
+                else:
+                    spot_name = loc_name
 
                 spot = {
                     'id': sid,

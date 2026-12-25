@@ -2785,20 +2785,5 @@ const CHALLAN_SPOTS = [
     activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
   },
 
-  // ===== AI Agent auto-discovered (2026-12-25 09:07) =====
-  {
-    id: 'aur-001', name: 'Sambhajinagar - Aurangabad', lat: 19.8644, lng: 75.4024,
-    category: 'community_reported', district: 'aurangabad', severity: 'low',
-    description: '​Police’s own photos expose wrong e-challans issued to same family in Chhatrapati Sambhajinagar&nbsp;&nbsp;The Times of India',
-    violations: ['Documents'],
-    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
-  },
-
-  {
-    id: 'aur-002', name: 'Aurangabad - Aurangabad', lat: 19.8598, lng: 75.3114,
-    category: 'community_reported', district: 'aurangabad', severity: 'low',
-    description: 'Aurangabad police initiate e-challan system&nbsp;&nbsp;The Times of India',
-    violations: ['Traffic Violation'],
-    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
-  }
+  // Aurangabad spots removed: district not in DISTRICTS list
 ];

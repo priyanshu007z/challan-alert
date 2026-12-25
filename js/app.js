@@ -299,7 +299,7 @@
         '</div>' +
         '<button onclick="window.challanApp.toggleFavorite(\'' + spot.id + '\')" style="background:none;border:none;cursor:pointer;font-size:18px;color:' + (isFav ? '#f9a825' : 'var(--text-muted)') + '" title="' + (isFav ? 'Remove from favorites' : 'Add to favorites') + '"><i class="fa-' + (isFav ? 'solid' : 'regular') + ' fa-star"></i></button>' +
       '</div>' +
-      '<div class="popup-desc">' + spot.description + '</div>' +
+      '<div class="popup-desc">' + (spot.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>' +
       '<div class="popup-tags">' + violationTags + '</div>' +
       '<div class="popup-info-row"><i class="fa-solid fa-clock"></i> ' + spot.activeHours + '</div>' +
       '<div class="popup-info-row"><i class="fa-solid fa-map-pin"></i> ' + (dist ? dist.label : spot.district) + '</div>' +
@@ -1115,8 +1115,8 @@
       var words = query.split(/\s+/).filter(function(w) { return stop.indexOf(w.toLowerCase()) === -1; });
       var shortQ = words.length > 2 ? words.slice(0, 2).join(' ') : query;
 
-      var nomP = nominatimSearch(query + ' Uttar Pradesh India', opts);
-      var photP = photonSearch(query + ' Uttar Pradesh', optsPhoton);
+      var nomP = nominatimSearch(query + ' India', opts);
+      var photP = photonSearch(query + ' India', optsPhoton);
       var photP2 = photonSearch(query, optsPhoton);
       var shortP = shortQ !== query ? photonSearch(shortQ, optsPhoton) : Promise.resolve([]);
 
@@ -2076,9 +2076,20 @@
   }
 
   // ---- SPOT FRESHNESS & DECAY ----
+  var _freshnessCache = { inactive: null, confirm: null, ts: 0 };
+  function _loadFreshnessReports() {
+    var now = Date.now();
+    if (now - _freshnessCache.ts > 5000) {
+      _freshnessCache.inactive = JSON.parse(localStorage.getItem('inactiveReports') || '{}');
+      _freshnessCache.confirm = JSON.parse(localStorage.getItem('confirmReports') || '{}');
+      _freshnessCache.ts = now;
+    }
+  }
+
   function getSpotFreshness(spot) {
-    var inactiveReports = JSON.parse(localStorage.getItem('inactiveReports') || '{}');
-    var confirmReports = JSON.parse(localStorage.getItem('confirmReports') || '{}');
+    _loadFreshnessReports();
+    var inactiveReports = _freshnessCache.inactive;
+    var confirmReports = _freshnessCache.confirm;
     var inactiveCount = (inactiveReports[spot.id] || []).length;
     var confirmCount = (confirmReports[spot.id] || []).length;
 
@@ -2123,6 +2134,7 @@
     if (already) { alert('You already reported this spot as inactive.'); return; }
     reports[spotId].push({ device: getDeviceId(), date: new Date().toISOString() });
     localStorage.setItem('inactiveReports', JSON.stringify(reports));
+    _freshnessCache.ts = 0;
     alert('Thanks! Spot reported as inactive. After multiple reports, it will be dimmed.');
     filterAndShowMarkers();
   }
@@ -2134,6 +2146,7 @@
     if (already) { alert('You already confirmed this spot.'); return; }
     reports[spotId].push({ device: getDeviceId(), date: new Date().toISOString() });
     localStorage.setItem('confirmReports', JSON.stringify(reports));
+    _freshnessCache.ts = 0;
     alert('Thanks! Your confirmation helps keep the data fresh.');
     filterAndShowMarkers();
   }
