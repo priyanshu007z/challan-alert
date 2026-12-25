@@ -636,6 +636,24 @@
       transform: scale(0.95);
     }
 
+    .compact-view .spot-card {
+      padding: 6px 10px !important;
+    }
+
+    .compact-view .spot-card-icon {
+      width: 24px !important;
+      height: 24px !important;
+      font-size: 10px !important;
+    }
+
+    .compact-view .spot-card-title {
+      font-size: 11px !important;
+    }
+
+    .compact-view .spot-card-meta {
+      font-size: 9px !important;
+    }
+
     .status-spacer { flex: 1; }
 
     .status-nearest {
@@ -1405,9 +1423,10 @@
       <div id="recentSpotsList" style="font-size:12px;max-height:150px;overflow-y:auto"></div>
     </div>
 
-    <!-- Spot Count -->
-    <div class="spot-count-info" id="spotCountInfo">
-      Showing <strong>0</strong> spots
+    <!-- Spot Count & View Toggle -->
+    <div class="spot-count-info" id="spotCountInfo" style="display:flex;align-items:center;justify-content:space-between">
+      <span>Showing <strong>0</strong> spots</span>
+      <button id="btnToggleView" style="background:none;border:1px solid var(--border);border-radius:6px;padding:3px 8px;color:var(--text-muted);font-size:11px;cursor:pointer" title="Toggle compact/detailed view"><i class="fa-solid fa-table-list"></i></button>
     </div>
 
     <!-- Spot List -->

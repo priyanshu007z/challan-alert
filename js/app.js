@@ -163,6 +163,18 @@
       }
     });
 
+    // Double-click to quick report
+    state.map.on('dblclick', function(e) {
+      L.DomEvent.stopPropagation(e);
+      state.reportLatLng = e.latlng;
+      var reportPanel = document.getElementById('reportPanel');
+      if (reportPanel) {
+        reportPanel.classList.add('open');
+        var coordsEl = document.getElementById('reportCoords');
+        if (coordsEl) coordsEl.textContent = e.latlng.lat.toFixed(6) + ', ' + e.latlng.lng.toFixed(6);
+      }
+    });
+
     // Right-click to see spots in area
     state.map.on('contextmenu', function(e) {
       var nearSpots = [];
@@ -636,7 +648,7 @@
       spots.sort(function(a, b) { return a._distance - b._distance; });
     }
 
-    document.getElementById('spotCountInfo').innerHTML = 'Showing <strong>' + spots.length + '</strong> of ' + CHALLAN_SPOTS.length + ' spots';
+    document.getElementById('spotCountInfo').querySelector('span').innerHTML = 'Showing <strong>' + spots.length + '</strong> of ' + CHALLAN_SPOTS.length + ' spots';
 
     var html = '';
     spots.forEach(function(spot) {
@@ -680,6 +692,21 @@
           }
         }
       });
+    });
+  }
+
+  // ---- VIEW TOGGLE ----
+  var viewToggle = document.getElementById('btnToggleView');
+  if (viewToggle) {
+    viewToggle.addEventListener('click', function() {
+      var list = document.getElementById('spotList');
+      list.classList.toggle('compact-view');
+      var icon = this.querySelector('i');
+      if (list.classList.contains('compact-view')) {
+        icon.className = 'fa-solid fa-th-large';
+      } else {
+        icon.className = 'fa-solid fa-table-list';
+      }
     });
   }
 
