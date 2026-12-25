@@ -114,6 +114,9 @@
 
     state.map.addLayer(state.markerCluster);
 
+    // Scale bar
+    L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(state.map);
+
     state.map.on('click', function(e) {
       if (state.reportMode) {
         state.reportLatLng = e.latlng;
@@ -392,6 +395,24 @@
       }
     }
 
+    // Recently added spots
+    var recentList = document.getElementById('recentSpotsList');
+    if (recentList) {
+      var sorted = CHALLAN_SPOTS.slice().sort(function(a, b) {
+        return (b.lastUpdated || '').localeCompare(a.lastUpdated || '');
+      });
+      var html = '';
+      sorted.slice(0, 5).forEach(function(s) {
+        var cat = getCategoryById(s.category);
+        html += '<div style="padding:4px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px">' +
+          '<div style="width:6px;height:6px;border-radius:50%;background:' + (cat ? cat.color : '#888') + '"></div>' +
+          '<span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + s.name + '</span>' +
+          (isAiSpot(s) ? '<span style="color:#4285f4;font-size:9px"><i class="fa-solid fa-robot"></i></span>' : '') +
+          '<span style="font-size:10px;color:var(--text-muted);white-space:nowrap">' + (s.lastUpdated || '') + '</span></div>';
+      });
+      recentList.innerHTML = html;
+    }
+
     // Quick stats
     var st = document.getElementById('statTotal');
     if (st) st.textContent = CHALLAN_SPOTS.length;
@@ -547,6 +568,13 @@
       if (state.mapMode === 'satellite') { state.map.addLayer(state.satelliteTileLayer); state.settings.satelliteView = true; }
       else if (state.mapMode === 'dark') { state.map.addLayer(state.darkTileLayer); state.settings.satelliteView = false; }
       else { state.map.addLayer(state.tileLayer); state.settings.satelliteView = false; }
+    });
+
+    // Fit all visible spots
+    document.getElementById('btnFitAll').addEventListener('click', function() {
+      if (state.filteredSpots.length === 0) return;
+      var bounds = L.latLngBounds(state.filteredSpots.map(function(s) { return [s.lat, s.lng]; }));
+      state.map.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
     });
 
     document.getElementById('btnFullscreen').addEventListener('click', function() {

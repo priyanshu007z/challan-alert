@@ -1345,6 +1345,12 @@
       <div id="routeResults" style="margin-top:8px;font-size:12px;display:none"></div>
     </div>
 
+    <!-- Recently Added -->
+    <div class="sidebar-section" id="recentlyAdded">
+      <h3><i class="fa-solid fa-clock-rotate-left" style="color:#ff9800"></i> Recently Added</h3>
+      <div id="recentSpotsList" style="font-size:12px;max-height:150px;overflow-y:auto"></div>
+    </div>
+
     <!-- Spot Count -->
     <div class="spot-count-info" id="spotCountInfo">
       Showing <strong>0</strong> spots
@@ -1369,6 +1375,7 @@
     <button class="map-ctrl-btn" id="btnGPS" title="My Location"><i class="fa-solid fa-location-crosshairs"></i></button>
     <button class="map-ctrl-btn" id="btnLayers" title="Map Layers"><i class="fa-solid fa-layer-group"></i></button>
     <button class="map-ctrl-btn" id="btnFullscreen" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+    <button class="map-ctrl-btn" id="btnFitAll" title="Show All Spots"><i class="fa-solid fa-maximize"></i></button>
     <button class="map-ctrl-btn" id="btnHeatmap" title="Heatmap View"><i class="fa-solid fa-fire"></i></button>
     <button class="map-ctrl-btn" id="btnTheme" title="Light/Dark Theme"><i class="fa-solid fa-sun"></i></button>
     <button class="map-ctrl-btn" id="btnDriveMode" title="Driving Alert Mode" style="background:rgba(233,69,96,0.15);border-color:var(--accent);color:var(--accent)"><i class="fa-solid fa-car"></i></button>
@@ -1525,7 +1532,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="js/data.js?v=15"></script>
-  <script src="js/app.js?v=15"></script>
+  <script src="js/data.js?v=16"></script>
+  <script src="js/app.js?v=16"></script>
 </body>
 </html>
