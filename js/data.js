@@ -2785,14 +2785,5 @@ const CHALLAN_SPOTS = [
     activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
   },
 
-  // Aurangabad spots removed: district not in DISTRICTS list,
-
-  // ===== AI Agent auto-discovered (2026-12-25 09:19) =====
-  {
-    id: 'jab-001', name: 'Jabalpur - Jabalpur', lat: 23.1702, lng: 79.9325,
-    category: 'community_reported', district: 'jabalpur', severity: 'low',
-    description: 'Action against people making reels on MP’s longest flyover: Jabalpur police issues 190 challans in one week...&nbsp;&nbsp;Bhaskar English',
-    violations: ['Documents'],
-    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
-  }
+  // Aurangabad, Jabalpur spots removed: districts not in DISTRICTS list
 ];

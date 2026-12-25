@@ -66,6 +66,18 @@ DATA_JS_PATH = 'js/data.js'
 MIN_DIST_M = 500
 MEMORY_FILE = Path(__file__).parent / 'memory.json'
 
+VALID_DISTRICTS = {
+    'varanasi', 'chandauli', 'jaunpur', 'mirzapur', 'sonbhadra', 'bhadohi',
+    'ghazipur', 'lucknow', 'kanpur', 'prayagraj', 'noida', 'ghaziabad',
+    'meerut', 'agra', 'mathura', 'aligarh', 'saharanpur', 'muzaffarnagar',
+    'bulandshahr', 'bareilly', 'moradabad', 'gorakhpur', 'ayodhya',
+    'azamgarh', 'ballia', 'deoria', 'sultanpur', 'pratapgarh', 'jhansi',
+    'etawah', 'firozabad', 'barabanki', 'sitapur', 'unnao', 'rae_bareli',
+    'fatehpur', 'basti', 'mau', 'kushinagar', 'maharajganj', 'hardoi',
+    'shahjahanpur', 'rampur', 'mainpuri', 'hathras', 'sambhal', 'hapur',
+    'shamli', 'baghpat', 'pilibhit', 'bijnor',
+}
+
 UA_LIST = [
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36',
     'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36',
@@ -985,6 +997,9 @@ def run_cycle(memory):
                     continue
 
                 district = area.lower().replace(' ', '_')
+                if district not in VALID_DISTRICTS:
+                    log.info(f'    SKIP: district "{district}" not in configured list')
+                    continue
                 sid = mk_id(district, all_ids | {s['id'] for s in new_spots})
                 cat = extractor.classify_category(combined)
                 viols = extractor.extract_violations(combined)
