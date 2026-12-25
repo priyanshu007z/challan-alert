@@ -774,6 +774,7 @@
               (isAiSpot(spot) ? '<span style="color:#4285f4;font-size:9px"><i class="fa-solid fa-robot"></i></span>' : '') +
               '<span class="spot-card-district">' + spot.district + '</span>' +
               (distText ? '<span class="spot-card-distance"><i class="fa-solid fa-location-arrow"></i> ' + distText + '</span>' : '') +
+              (spot.activeHours ? '<span style="color:var(--text-muted);font-size:9px"><i class="fa-solid fa-clock"></i> ' + spot.activeHours.split(' ')[0] + '</span>' : '') +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -2180,6 +2181,29 @@
           shareAppBtn.innerHTML = '<i class="fa-solid fa-check"></i> Link Copied!';
           setTimeout(function() { shareAppBtn.innerHTML = '<i class="fa-solid fa-share-from-square"></i> Share This App'; }, 2000);
         });
+      }
+    });
+  }
+
+  // Haptic feedback for buttons on mobile
+  if (navigator.vibrate) {
+    document.querySelectorAll('.map-ctrl-btn, .severity-btn, .source-chip, .chip, .popup-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() { navigator.vibrate(10); });
+    });
+  }
+
+  // Map legend toggle
+  var legendToggle = document.getElementById('legendToggle');
+  if (legendToggle) {
+    legendToggle.addEventListener('click', function() {
+      var body = document.getElementById('legendBody');
+      var arrow = document.getElementById('legendArrow');
+      if (body.style.display === 'none') {
+        body.style.display = '';
+        arrow.style.transform = '';
+      } else {
+        body.style.display = 'none';
+        arrow.style.transform = 'rotate(180deg)';
       }
     });
   }
