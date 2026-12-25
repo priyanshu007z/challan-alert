@@ -2,8 +2,8 @@ name: Challan Spot Discovery Agent
 
 on:
   schedule:
-    # Runs every 30 minutes, 24/7, forever
-    - cron: '*/30 * * * *'
+    # Runs every 2 hours, 24/7
+    - cron: '0 */2 * * *'
   workflow_dispatch: # Manual trigger button
 
 jobs:

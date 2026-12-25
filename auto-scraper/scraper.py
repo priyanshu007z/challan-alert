@@ -821,7 +821,7 @@ def gh_push(new_spots, content, sha):
 # AREA SCHEDULER — decides what to search
 # ============================================================
 
-def pick_areas(memory, n=12):
+def pick_areas(memory, n=6):
     """Pick the best areas to search next. Self-expanding."""
     areas = []
 
