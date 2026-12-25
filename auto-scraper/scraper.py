@@ -352,6 +352,50 @@ class QueryBrain:
 
 
 # ============================================================
+# QUALITY FILTERS
+# ============================================================
+
+GARBAGE_NAMES = {
+    'indian', 'india', 'road', 'local road', 'highway', 'forward',
+    'forward in', 'on indian', 'in road', 'indian road', 'the road',
+    'this road', 'that road', 'main road', 'state highway', 'national',
+    'traffic', 'police', 'camera', 'challan', 'vehicle', 'driver',
+    'check', 'fine', 'penalty', 'violation', 'government', 'report',
+    'news', 'update', 'latest', 'breaking', 'click', 'here', 'read',
+    'more', 'source', 'article', 'link', 'photo', 'image', 'video',
+}
+
+def _valid_loc_name(name):
+    """Reject garbage/generic location names."""
+    n = name.lower().strip()
+    if n in GARBAGE_NAMES:
+        return False
+    if len(n) < 4:
+        return False
+    # Reject names that are mostly common English words
+    words = n.split()
+    if all(w in GARBAGE_NAMES for w in words):
+        return False
+    # Reject names starting with articles/prepositions
+    if words[0] in ('the', 'a', 'an', 'in', 'on', 'at', 'to', 'from', 'for', 'of', 'with'):
+        return False
+    # Must have at least one uppercase letter in original
+    if not any(c.isupper() for c in name):
+        return False
+    return True
+
+
+def clean_description(desc):
+    """Strip HTML tags and clean up description text."""
+    text = re.sub(r'<[^>]+>', '', desc)
+    text = re.sub(r'https?://\S+', '', text)
+    text = re.sub(r'\s+', ' ', text).strip()
+    if len(text) < 10:
+        return 'AI-discovered challan spot'
+    return text[:250]
+
+
+# ============================================================
 # LOCATION EXTRACTOR — built-in NLP
 # ============================================================
 class LocationExtractor:
@@ -385,7 +429,7 @@ class LocationExtractor:
                     loc = groups[0].strip() if groups else m.group(0).strip()
 
                 loc = re.sub(r'\s+', ' ', loc).strip()
-                if 3 < len(loc) < 60 and not loc.isdigit():
+                if 3 < len(loc) < 60 and not loc.isdigit() and _valid_loc_name(loc):
                     spots.append({'name': loc, 'direct': False})
 
         # Also find Indian place names by suffix
@@ -675,6 +719,34 @@ def follow_links(text, depth=1):
 # GEOCODING (Nominatim — free, no API key)
 # ============================================================
 
+def geocode_city_center(city, state):
+    """Get the center coordinates of a city for validation."""
+    q = '%s, %s, India' % (city, state) if state else '%s, India' % city
+    try:
+        r = requests.get(
+            'https://nominatim.openstreetmap.org/search',
+            params={'q': q, 'format': 'json', 'limit': 1, 'countrycodes': 'in'},
+            headers={'User-Agent': 'ChallanAlertAgent/2.0'},
+            timeout=10,
+        )
+        r.raise_for_status()
+        d = r.json()
+        if d:
+            return float(d[0]['lat']), float(d[0]['lon'])
+    except Exception:
+        pass
+    time.sleep(1.1)
+    return None, None
+
+_city_center_cache = {}
+
+def get_area_center(city, state):
+    key = (city.lower(), state.lower())
+    if key not in _city_center_cache:
+        _city_center_cache[key] = geocode_city_center(city, state)
+    return _city_center_cache[key]
+
+
 def geocode(place, city='', state=''):
     q = f'{place}, {city}, {state}, India' if city else f'{place}, India'
     try:
@@ -694,6 +766,20 @@ def geocode(place, city='', state=''):
         pass
     time.sleep(1.1)
     return None, None
+
+
+MAX_DIST_FROM_AREA_KM = 150
+
+def validate_geocode(lat, lng, area, state):
+    """Reject spots geocoded too far from the search area."""
+    center = get_area_center(area, state)
+    if not center[0]:
+        return True  # can't validate, allow it
+    dist_m = haversine(lat, lng, center[0], center[1])
+    if dist_m > MAX_DIST_FROM_AREA_KM * 1000:
+        log.info(f'    REJECTED: {lat:.4f},{lng:.4f} is {dist_m/1000:.0f}km from {area} center')
+        return False
+    return True
 
 
 def haversine(lat1, lng1, lat2, lng2):
@@ -936,20 +1022,28 @@ def run_cycle(memory):
                     continue
                 if is_dup(lat, lng, existing + new_spots):
                     continue
+                if not validate_geocode(lat, lng, area, state):
+                    continue
 
                 district = area.lower().replace(' ', '_')
                 sid = mk_id(district, all_ids | {s['id'] for s in new_spots})
                 cat = extractor.classify_category(combined)
                 viols = extractor.extract_violations(combined)
                 sev = extractor.severity(combined, viols)
-                desc = r['snippet'] if r['snippet'] else combined[:200]
+                raw_desc = r['snippet'] if r['snippet'] else combined[:200]
+                desc = clean_description(raw_desc)
+
+                loc_name = loc['name'] if not loc.get('direct') else ("Spot at %.4f,%.4f" % (lat, lng))
+                if not loc.get('direct') and not _valid_loc_name(loc_name):
+                    loc_name = area  # fall back to area name
+                spot_name = ("%s - %s" % (loc_name, area))[:80] if not loc.get('direct') else loc_name
 
                 spot = {
                     'id': sid,
-                    'name': ("%s - %s" % (loc['name'], area))[:80] if not loc.get('direct') else ("Spot at %.4f,%.4f" % (lat, lng)),
+                    'name': spot_name,
                     'lat': round(lat, 4), 'lng': round(lng, 4),
                     'category': cat, 'district': district, 'severity': sev,
-                    'description': desc[:250],
+                    'description': desc,
                     'violations': viols,
                     'active_hours': 'Unknown',
                 }
