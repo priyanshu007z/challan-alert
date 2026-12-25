@@ -2941,5 +2941,14 @@ const CHALLAN_SPOTS = [
     activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
   },
 
-  // Aurangabad, Jabalpur spots removed: districts not in DISTRICTS list
+  // Aurangabad, Jabalpur spots removed: districts not in DISTRICTS list,
+
+  // ===== AI Agent auto-discovered (2026-12-25 13:12) =====
+  {
+    id: 'ndl-001', name: 'Dehradun - New Delhi', lat: 28.6442, lng: 77.2690,
+    category: 'anpr_camera', district: 'new_delhi', severity: 'high',
+    description: 'Delhi-Dehradun Expressway ANPR cameras linked to e-challans; 1,000+ fined for speeding in 2 days | Latest News Delhi Hindustan Times',
+    violations: ['Speed', 'Documents'],
+    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
+  }
 ];
