@@ -1842,7 +1842,7 @@ const CHALLAN_SPOTS = [
 
   // Mirzapur - New spots
   {
-    id: 'mzp-006', name: 'Mirzapur City Center - Kotwali Road', lat: 25.1460, lng: 82.5720,
+    id: 'mzp-010', name: 'Mirzapur City Center - Kotwali Road', lat: 25.1460, lng: 82.5720,
     category: 'police_checkpoint', district: 'mirzapur', severity: 'high',
     description: 'Near Kotwali police station. Regular helmet, document, and fitness checks. Heavy enforcement area.',
     violations: ['Helmet', 'Documents', 'Fitness', 'Insurance'],
@@ -1916,5 +1916,96 @@ const CHALLAN_SPOTS = [
     description: 'District headquarters area. Regular traffic enforcement drives. Two-wheeler checking common.',
     violations: ['Helmet', 'Documents', 'Modified Silencer'],
     activeHours: '9AM-7PM', source: 'Community Reports', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // NEW SPOTS - Research Update Dec 2026 (Round 2)
+  // ============================================================
+
+  // Ghazipur - New spots
+  {
+    id: 'gzp-009', name: 'Birano-Kyampur Toll Plaza', lat: 25.5700, lng: 83.5400,
+    category: 'speed_camera', district: 'ghazipur', severity: 'high',
+    description: 'Major toll plaza speed enforcement zone. Night drives: 460 vehicles challaned, 176 for overspeeding, Rs 7.82 lakh fines in one operation.',
+    violations: ['Speed', 'Overloading', 'Documents', 'Fitness'],
+    activeHours: '24/7 (night drives common)', source: 'Amar Ujala / Newswani Sep 2026', verified: true, lastUpdated: '2026-09'
+  },
+  {
+    id: 'gzp-010', name: 'Ghazipur Interceptor Motorcycle Patrol', lat: 25.5880, lng: 83.5700,
+    category: 'mobile_patrol', district: 'ghazipur', severity: 'high',
+    description: 'Two interceptor motorcycles deployed for speed enforcement. 5172 vehicles checked, 635 challaned, 52 for overspeeding in one drive (Rs 9.09 lakh).',
+    violations: ['Speed', 'Helmet', 'Documents', 'Tinted Glass'],
+    activeHours: 'Random', source: 'Amar Ujala Aug 2026', verified: true, lastUpdated: '2026-08'
+  },
+  {
+    id: 'gzp-011', name: 'Ghazipur City Main Crossings', lat: 25.5860, lng: 83.5730,
+    category: 'police_checkpoint', district: 'ghazipur', severity: 'medium',
+    description: 'Joint police and traffic team checking at main city crossings and sensitive routes. 170 challans, 11 vehicles seized in single drive.',
+    violations: ['Helmet', 'Documents', 'No Parking', 'Overloading'],
+    activeHours: '8AM-10PM', source: 'Amar Ujala May 2026', verified: true, lastUpdated: '2026-05'
+  },
+
+  // Jaunpur - New spots
+  {
+    id: 'jnp-013', name: 'Jaunpur Interceptor Vehicle Patrol', lat: 25.7470, lng: 82.6830,
+    category: 'mobile_patrol', district: 'jaunpur', severity: 'high',
+    description: 'Modern interceptor vehicle with automatic speed radar system. Purchased under UP Road Safety Fund. Patrols district routes for overspeeding.',
+    violations: ['Speed', 'Helmet', 'Documents', 'Seatbelt'],
+    activeHours: 'Random', source: 'Amar Ujala Aug 2026', verified: true, lastUpdated: '2026-08'
+  },
+  {
+    id: 'jnp-014', name: 'Jaunpur City Checking Drive Zone', lat: 25.7460, lng: 82.6850,
+    category: 'police_checkpoint', district: 'jaunpur', severity: 'high',
+    description: 'Active enforcement drives: 141 challans for no helmet, 102 for overspeeding, 344 vehicles actioned in 4 days (Dec 2026).',
+    violations: ['Helmet', 'Speed', 'Documents', 'Triple Riding'],
+    activeHours: '8AM-10PM', source: 'Amar Ujala Dec 2026', verified: true, lastUpdated: '2026-12'
+  },
+
+  // Sonbhadra - New spots
+  {
+    id: 'snb-013', name: 'Obra Town - Intensive Checking Zone', lat: 24.4180, lng: 82.9950,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'high',
+    description: 'Intensive police checking campaign in Obra town. Challan for black film, triple riding, no helmet. Regular enforcement drives.',
+    violations: ['Tinted Glass', 'Triple Riding', 'Helmet', 'Documents'],
+    activeHours: '9AM-6PM', source: 'Janpad News Sep 2026', verified: true, lastUpdated: '2026-09'
+  },
+  {
+    id: 'snb-014', name: 'Robertsganj - Public Drinking & Traffic Zone', lat: 24.6920, lng: 83.0620,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'medium',
+    description: 'Police action zone: 40 fined for public drinking, 5 bikes seized. Combined traffic and law enforcement drives.',
+    violations: ['Helmet', 'Documents', 'Public Drinking', 'Bike Seizure'],
+    activeHours: '8AM-10PM', source: 'Newstrack Dec 2026', verified: true, lastUpdated: '2026-12'
+  },
+
+  // Chandauli - New spots
+  {
+    id: 'chn-010', name: 'Alinagar Depot - Godhna Stretch', lat: 25.2900, lng: 83.1300,
+    category: 'police_checkpoint', district: 'chandauli', severity: 'high',
+    description: 'Highway enforcement zone from oil depot to Godhna crossing. 58 tankers challaned in one drive. Active during Sawan yatra.',
+    violations: ['Overloading', 'No Parking', 'Documents', 'Speed'],
+    activeHours: '24/7', source: 'Chandauli Samachar 2025', verified: true, lastUpdated: '2025-07'
+  },
+  {
+    id: 'chn-011', name: 'Chandauli Special Checking Drive Zone', lat: 25.2570, lng: 83.2720,
+    category: 'police_checkpoint', district: 'chandauli', severity: 'high',
+    description: 'Regular special checking drives: 206 challans Rs 2.66 lakh, 239 challans Rs 3.31 lakh in separate operations (Dec 2025).',
+    violations: ['Helmet', 'Seatbelt', 'Documents', 'Tinted Glass'],
+    activeHours: '8AM-10PM', source: 'Newstrack Dec 2025', verified: true, lastUpdated: '2025-12'
+  },
+
+  // Varanasi - New spots
+  {
+    id: 'vns-110', name: 'Dafi Toll Plaza - Highway Zone', lat: 25.2820, lng: 83.0450,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'high',
+    description: 'Highway enforcement zone near Dafi toll. 40 trucks fined in joint traffic-highway drive. Camera installation directed for parking area.',
+    violations: ['Overloading', 'No Parking', 'Documents', 'Speed'],
+    activeHours: '24/7', source: 'Amar Ujala Sep 2025', verified: true, lastUpdated: '2025-09'
+  },
+  {
+    id: 'vns-111', name: 'Varanasi Zone Tinted Glass Drive', lat: 25.3180, lng: 83.0050,
+    category: 'mobile_patrol', district: 'varanasi', severity: 'high',
+    description: 'Zone-wide joint checking for tinted glass and triple riding across 9 districts. 893 vehicles challaned, Rs 5.74 lakh fines (Nov 2026).',
+    violations: ['Tinted Glass', 'Triple Riding', 'Modified Vehicle'],
+    activeHours: 'Random drives', source: 'Amar Ujala Nov 2026', verified: true, lastUpdated: '2026-11'
   }
 ];
