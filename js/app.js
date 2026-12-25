@@ -45,6 +45,45 @@
     return spot.source && spot.source.indexOf('AI Agent') !== -1;
   }
 
+  // ---- HINDI TRANSLATIONS ----
+  var LANG = {
+    en: {
+      districts: 'Districts', categories: 'Categories', severity: 'Severity',
+      source: 'Source', routeChecker: 'Route Checker', recentlyAdded: 'Recently Added',
+      spotCount: 'Showing', spots: 'spots', of: 'of',
+      totalSpots: 'Total Spots', highRisk: 'High Risk',
+      manual: 'Manual', aiAgent: 'AI Agent', all: 'All', highOnly: 'High Only', medium: 'Medium', low: 'Low',
+      checkRoute: 'Check Route', from: 'From', to: 'To',
+      findSpots: 'Find challan spots along your route',
+      searchPlaceholder: 'Search spots...',
+      gpsOff: 'GPS Off', gpsOn: 'GPS Active',
+      challanZone: 'Challan Zone Ahead!',
+      driveMode: 'Driving Alert Mode',
+      nearestSpot: 'Nearest Challan Zone',
+      voicePrefix: '', voiceSuffix: ' ahead',
+      disclaimer: 'Spot locations are approximate and based on news reports, official sources, and community contributions. Always follow traffic rules.',
+      export: 'Export', install: 'Install App', nearby: 'Nearby Spots'
+    },
+    hi: {
+      districts: 'जिले', categories: 'श्रेणियाँ', severity: 'गंभीरता',
+      source: 'स्रोत', routeChecker: 'रूट चेकर', recentlyAdded: 'हाल ही में जोड़े गए',
+      spotCount: 'दिखा रहे हैं', spots: 'स्पॉट', of: 'में से',
+      totalSpots: 'कुल स्पॉट', highRisk: 'उच्च जोखिम',
+      manual: 'मैनुअल', aiAgent: 'AI एजेंट', all: 'सभी', highOnly: 'केवल उच्च', medium: 'मध्यम', low: 'कम',
+      checkRoute: 'रूट चेक करें', from: 'कहाँ से', to: 'कहाँ तक',
+      findSpots: 'अपने रूट पर चालान स्पॉट खोजें',
+      searchPlaceholder: 'स्पॉट खोजें...',
+      gpsOff: 'GPS बंद', gpsOn: 'GPS चालू',
+      challanZone: 'चालान ज़ोन आगे!',
+      driveMode: 'ड्राइविंग अलर्ट मोड',
+      nearestSpot: 'निकटतम चालान ज़ोन',
+      voicePrefix: 'आगे ', voiceSuffix: ' है',
+      disclaimer: 'स्पॉट स्थान अनुमानित हैं। कृपया हमेशा ट्रैफिक नियमों का पालन करें।',
+      export: 'डाउनलोड', install: 'ऐप इंस्टॉल', nearby: 'आस-पास के स्पॉट'
+    }
+  };
+  var currentLang = localStorage.getItem('lang') || 'en';
+
   // ---- TILE LAYERS ----
   const TILES = {
     street: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -1606,6 +1645,30 @@
       alert(msg);
     });
   }
+
+  // ---- LANGUAGE TOGGLE ----
+  var langBtn = document.getElementById('btnLang');
+  if (langBtn) {
+    if (currentLang === 'hi') langBtn.textContent = 'हिं';
+    langBtn.addEventListener('click', function() {
+      currentLang = currentLang === 'en' ? 'hi' : 'en';
+      localStorage.setItem('lang', currentLang);
+      this.textContent = currentLang === 'en' ? 'EN' : 'हिं';
+      applyLanguage();
+    });
+  }
+  function applyLanguage() {
+    var t = LANG[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach(function(el) {
+      var key = el.dataset.i18n;
+      if (t[key]) el.textContent = t[key];
+    });
+    var search = document.getElementById('searchInput');
+    if (search) search.placeholder = t.searchPlaceholder;
+    var searchM = document.getElementById('searchInputMobile');
+    if (searchM) searchM.placeholder = t.searchPlaceholder;
+  }
+  if (currentLang !== 'en') applyLanguage();
 
   // ---- EXPORT SPOTS ----
   document.getElementById('btnExport').addEventListener('click', function() {
