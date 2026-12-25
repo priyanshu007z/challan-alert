@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Challan Alert - Traffic Challan Spot Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a1a2e;
+      --primary-light: #16213e;
+      --accent: #e94560;
+      --accent-glow: rgba(233,69,96,0.3);
+      --success: #0f3460;
+      --warning: #f9a825;
+      --danger: #e53935;
+      --text: #eaeaea;
+      --text-muted: #8892a4;
+      --bg: #0f0f23;
+      --bg-card: #1a1a2e;
+      --bg-card-hover: #222244;
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-width: 380px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ========== MAP ========== */
+    #map {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 1;
+    }
+
+    .leaflet-control-zoom { display: none; }
+
+    /* ========== HEADER / BRAND BAR ========== */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      background: linear-gradient(135deg, var(--primary) 0%, #0f0f23 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      z-index: 1000;
+      backdrop-filter: blur(20px);
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .header-logo .logo-icon {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .header-logo span.accent { color: var(--accent); }
+
+    .header-center {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .search-container {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .search-container input {
+      width: 100%;
+      padding: 8px 16px 8px 40px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .search-container input:focus {
+      border-color: var(--accent);
+      background: rgba(255,255,255,0.1);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .search-container input::placeholder { color: var(--text-muted); }
+
+    .search-container .search-icon {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+
+    .header-btn:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: var(--accent);
+    }
+
+    .header-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ========== SIDEBAR ========== */
+    .sidebar {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      width: var(--sidebar-width);
+      height: calc(100vh - 56px);
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+      overflow: hidden;
+    }
+
+    .sidebar.collapsed {
+      transform: translateX(calc(-1 * var(--sidebar-width)));
+    }
+
+    .sidebar-section {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-section h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    /* ========== DISTRICT SELECTOR ========== */
+    .district-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .district-chip {
+      padding: 5px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .district-chip:hover { border-color: var(--accent); color: var(--text); }
+
+    .district-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* ========== CATEGORY FILTERS ========== */
+    .category-filters {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .category-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .category-filter:hover { background: rgba(255,255,255,0.04); }
+
+    .category-filter.active { background: rgba(255,255,255,0.06); border-color: var(--border); }
+
+    .category-icon {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .category-label {
+      font-size: 13px;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .category-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.06);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    /* ========== SPOT LIST ========== */
+    .spot-list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .spot-list-container::-webkit-scrollbar { width: 4px; }
+    .spot-list-container::-webkit-scrollbar-track { background: transparent; }
+    .spot-list-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    .spot-card {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .spot-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255,255,255,0.15);
+      transform: translateY(-1px);
+    }
+
+    .spot-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .spot-card-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .spot-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .spot-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .spot-card-badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-high { background: rgba(233,69,96,0.15); color: #e94560; }
+    .badge-medium { background: rgba(249,168,37,0.15); color: #f9a825; }
+    .badge-low { background: rgba(0,137,123,0.15); color: #26a69a; }
+
+    .spot-card-distance {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    .spot-card-district {
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .spot-count-info {
+      padding: 12px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spot-count-info strong { color: var(--text); }
+
+    /* ========== MAP CONTROLS ========== */
+    .map-controls {
+      position: fixed;
+      right: 16px;
+      top: 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 998;
+    }
+
+    .map-ctrl-btn {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+      box-shadow: var(--shadow);
+    }
+
+    .map-ctrl-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .map-ctrl-btn.gps-active {
+      background: rgba(76,175,80,0.15);
+      border-color: #4caf50;
+      color: #4caf50;
+      animation: gps-pulse 2s infinite;
+    }
+
+    @keyframes gps-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(76,175,80,0.3); }
+      50% { box-shadow: 0 0 0 8px rgba(76,175,80,0); }
+    }
+
+    /* ========== ALERT BANNER ========== */
+    .alert-banner {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      z-index: 1001;
+      background: linear-gradient(135deg, #e53935, #c62828);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 0 0 16px 16px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 32px rgba(229,57,53,0.4);
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      max-width: 600px;
+      width: calc(100% - 32px);
+    }
+
+    .alert-banner.show {
+      display: flex;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .alert-banner .alert-icon {
+      font-size: 24px;
+      animation: alert-shake 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes alert-shake {
+      0% { transform: rotate(-5deg); }
+      100% { transform: rotate(5deg); }
+    }
+
+    .alert-banner .alert-content { flex: 1; }
+    .alert-banner .alert-title { font-weight: 700; font-size: 14px; }
+    .alert-banner .alert-desc { font-size: 12px; opacity: 0.9; }
+    .alert-banner .alert-distance { font-size: 24px; font-weight: 800; text-align: right; min-width: 70px; }
+
+    .alert-banner .alert-dismiss {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+      opacity: 0.7;
+      padding: 4px;
+    }
+
+    .alert-banner .alert-dismiss:hover { opacity: 1; }
+
+    /* ========== BOTTOM STATUS BAR ========== */
+    .status-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 48px;
+      background: var(--primary);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      z-index: 999;
+      gap: 16px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-item i { font-size: 14px; }
+
+    .status-item .value { color: var(--text); font-weight: 600; }
+
+    .status-gps-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #666;
+    }
+
+    .status-gps-dot.active { background: #4caf50; animation: blink 1.5s infinite; }
+    .status-gps-dot.searching { background: #f9a825; animation: blink 0.5s infinite; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .status-spacer { flex: 1; }
+
+    .status-nearest {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 16px;
+      background: rgba(233,69,96,0.1);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ========== POPUP STYLES ========== */
+    .leaflet-popup-content-wrapper {
+      background: var(--bg-card) !important;
+      color: var(--text) !important;
+      border-radius: var(--radius) !important;
+      border: 1px solid var(--border) !important;
+      box-shadow: var(--shadow) !important;
+      padding: 0 !important;
+    }
+
+    .leaflet-popup-tip { background: var(--bg-card) !important; }
+
+    .leaflet-popup-content { margin: 0 !important; width: 280px !important; }
+
+    .popup-inner { padding: 16px; }
+
+    .popup-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .popup-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .popup-title { font-size: 15px; font-weight: 700; line-height: 1.3; }
+
+    .popup-category { font-size: 11px; color: var(--text-muted); }
+
+    .popup-desc {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .popup-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .popup-tag {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .popup-info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .popup-info-row i { width: 14px; text-align: center; }
+
+    .popup-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .popup-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .popup-btn:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: var(--accent);
+    }
+
+    .popup-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* ========== SETTINGS PANEL ========== */
+    .settings-panel {
+      position: fixed;
+      right: -360px;
+      top: 56px;
+      width: 340px;
+      height: calc(100vh - 56px);
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      z-index: 1000;
+      transition: right 0.3s cubic-bezier(0.4,0,0.2,1);
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .settings-panel.open { right: 0; }
+
+    .settings-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .settings-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .setting-group {
+      margin-bottom: 20px;
+    }
+
+    .setting-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-label { font-size: 13px; font-weight: 500; }
+
+    .toggle-switch {
+      width: 44px; height: 24px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      cursor: pointer;
+      position: relative;
+      transition: background 0.3s;
+    }
+
+    .toggle-switch.on { background: var(--accent); }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: white;
+      top: 3px; left: 3px;
+      transition: transform 0.3s;
+    }
+
+    .toggle-switch.on::after { transform: translateX(20px); }
+
+    .range-input {
+      width: 100%;
+      margin-top: 4px;
+      accent-color: var(--accent);
+    }
+
+    .range-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* ========== REPORT PANEL ========== */
+    .report-panel {
+      position: fixed;
+      bottom: -400px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 500px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius) var(--radius) 0 0;
+      z-index: 1001;
+      transition: bottom 0.3s cubic-bezier(0.4,0,0.2,1);
+      padding: 24px;
+    }
+
+    .report-panel.open { bottom: 48px; }
+
+    .report-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .report-field { margin-bottom: 12px; }
+
+    .report-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .report-field input,
+    .report-field select,
+    .report-field textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .report-field input:focus,
+    .report-field select:focus,
+    .report-field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .report-field select option { background: var(--bg-card); }
+
+    .report-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .report-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .report-btn.cancel {
+      background: rgba(255,255,255,0.06);
+      color: var(--text-muted);
+    }
+
+    .report-btn.submit {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* ========== CUSTOM MARKERS ========== */
+    .custom-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
+    }
+
+    .custom-marker:hover { transform: scale(1.2); }
+
+    .custom-marker i { color: white; }
+
+    .user-marker {
+      width: 20px; height: 20px;
+      background: #4285f4;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(66,133,244,0.3), 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .user-marker-pulse {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: rgba(66,133,244,0.15);
+      border: 1px solid rgba(66,133,244,0.3);
+    }
+
+    /* ========== CLUSTER STYLES ========== */
+    .marker-cluster-small {
+      background-color: rgba(233,69,96,0.3) !important;
+    }
+    .marker-cluster-small div {
+      background-color: var(--accent) !important;
+      color: white !important;
+      font-weight: 600;
+    }
+    .marker-cluster-medium {
+      background-color: rgba(249,168,37,0.3) !important;
+    }
+    .marker-cluster-medium div {
+      background-color: var(--warning) !important;
+      color: #333 !important;
+      font-weight: 600;
+    }
+    .marker-cluster-large {
+      background-color: rgba(229,57,53,0.3) !important;
+    }
+    .marker-cluster-large div {
+      background-color: var(--danger) !important;
+      color: white !important;
+      font-weight: 600;
+    }
+
+    /* ========== LOADING SCREEN ========== */
+    .loading-screen {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.5s;
+    }
+
+    .loading-screen.hidden { opacity: 0; pointer-events: none; }
+
+    .loading-logo {
+      width: 64px; height: 64px;
+      background: var(--accent);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: white;
+      margin-bottom: 20px;
+      animation: loading-bounce 1s ease-in-out infinite;
+    }
+
+    @keyframes loading-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .loading-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      animation: loading-dots 1.5s infinite;
+    }
+
+    @keyframes loading-dots {
+      0% { content: 'Loading'; }
+      33% { content: 'Loading.'; }
+      66% { content: 'Loading..'; }
+      100% { content: 'Loading...'; }
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      :root { --sidebar-width: 100vw; }
+
+      .sidebar {
+        top: 56px;
+        height: calc(100vh - 56px - 48px);
+        transform: translateX(-100vw);
+      }
+
+      .sidebar.open { transform: translateX(0); }
+
+      .header-center { display: none; }
+
+      .search-mobile {
+        display: block;
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .map-controls { right: 12px; top: 68px; }
+
+      .map-ctrl-btn { width: 40px; height: 40px; font-size: 14px; }
+
+      .alert-banner { top: 56px; border-radius: 0; }
+
+      .status-bar { font-size: 11px; gap: 10px; }
+    }
+
+    @media (min-width: 769px) {
+      .search-mobile { display: none; }
+      #map { left: var(--sidebar-width); }
+      .sidebar { transform: translateX(0); }
+      .status-bar { left: var(--sidebar-width); }
+    }
+
+    /* ========== DISCLAIMER ========== */
+    .disclaimer {
+      padding: 12px 16px;
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-logo"><i class="fa-solid fa-shield-halved"></i></div>
+    <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Challan Alert</div>
+    <div class="loading-text">Loading challan spots...</div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-logo">
+      <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <span>Challan<span class="accent">Alert</span></span>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="searchInput" placeholder="Search challan spots, areas, districts...">
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" id="btnSidebarToggle" title="Toggle Sidebar"><i class="fa-solid fa-bars"></i></button>
+      <button class="header-btn" id="btnReport" title="Report a Spot"><i class="fa-solid fa-plus"></i></button>
+      <button class="header-btn" id="btnSettings" title="Settings"><i class="fa-solid fa-gear"></i></button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <!-- Mobile Search -->
+    <div class="search-mobile">
+      <div class="search-container">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="searchInputMobile" placeholder="Search spots...">
+      </div>
+    </div>
+
+    <!-- District Selector -->
+    <div class="sidebar-section">
+      <h3>Districts</h3>
+      <div class="district-chips" id="districtChips"></div>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="sidebar-section">
+      <h3>Categories</h3>
+      <div class="category-filters" id="categoryFilters"></div>
+    </div>
+
+    <!-- Spot Count -->
+    <div class="spot-count-info" id="spotCountInfo">
+      Showing <strong>0</strong> spots
+    </div>
+
+    <!-- Spot List -->
+    <div class="spot-list-container" id="spotList"></div>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer">
+      <strong>Disclaimer:</strong> Spot locations are approximate and based on news reports, official sources, and community contributions. Always follow traffic rules. Data may not reflect real-time enforcement positions. Last updated: Dec 2026.
+    </div>
+  </aside>
+
+  <!-- Map -->
+  <div id="map"></div>
+
+  <!-- Map Controls -->
+  <div class="map-controls">
+    <button class="map-ctrl-btn" id="btnZoomIn" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+    <button class="map-ctrl-btn" id="btnZoomOut" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+    <button class="map-ctrl-btn" id="btnGPS" title="My Location"><i class="fa-solid fa-location-crosshairs"></i></button>
+    <button class="map-ctrl-btn" id="btnLayers" title="Map Layers"><i class="fa-solid fa-layer-group"></i></button>
+    <button class="map-ctrl-btn" id="btnFullscreen" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+  </div>
+
+  <!-- Alert Banner -->
+  <div class="alert-banner" id="alertBanner">
+    <div class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <div class="alert-content">
+      <div class="alert-title" id="alertTitle">Challan Zone Ahead!</div>
+      <div class="alert-desc" id="alertDesc">Speed Camera - Slow down</div>
+    </div>
+    <div class="alert-distance" id="alertDistance">500m</div>
+    <button class="alert-dismiss" id="alertDismiss"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-item">
+      <div class="status-gps-dot" id="gpsStatusDot"></div>
+      <span id="gpsStatusText">GPS Off</span>
+    </div>
+    <div class="status-item" id="speedDisplay" style="display:none">
+      <i class="fa-solid fa-gauge-high"></i>
+      <span class="value" id="speedValue">0</span> km/h
+    </div>
+    <div class="status-spacer"></div>
+    <div class="status-nearest" id="nearestSpotInfo" style="display:none">
+      <i class="fa-solid fa-location-dot"></i>
+      <span id="nearestSpotText">No spot nearby</span>
+    </div>
+  </div>
+
+  <!-- Settings Panel -->
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-title">
+      Settings
+      <button class="settings-close" id="settingsClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="setting-group">
+      <label>Alert Distance</label>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <input type="range" class="range-input" id="alertDistance" min="100" max="2000" step="100" value="500">
+        <span class="range-value" id="alertDistanceValue">500m</span>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-row">
+        <span class="setting-label">Sound Alerts</span>
+        <div class="toggle-switch on" id="toggleSound"></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Vibration Alerts</span>
+        <div class="toggle-switch on" id="toggleVibration"></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Auto-center on GPS</span>
+        <div class="toggle-switch" id="toggleAutoCenter"></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Show Verified Only</span>
+        <div class="toggle-switch" id="toggleVerifiedOnly"></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Satellite View</span>
+        <div class="toggle-switch" id="toggleSatellite"></div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label>About</label>
+      <p style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+        Challan Alert helps you stay aware of traffic enforcement zones.
+        Always follow traffic rules and drive safely. This tool is for
+        awareness purposes only.
+      </p>
+      <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+        Data sources: ITMS reports, Smart City data, news articles,
+        Mappls listings, and community contributions.
+      </p>
+    </div>
+  </div>
+
+  <!-- Report Panel -->
+  <div class="report-panel" id="reportPanel">
+    <div class="report-title">
+      <i class="fa-solid fa-plus-circle" style="color: var(--accent)"></i>
+      Report a New Spot
+    </div>
+    <div class="report-field">
+      <label>Spot Name</label>
+      <input type="text" id="reportName" placeholder="e.g., Near Godowlia Chowk">
+    </div>
+    <div class="report-field">
+      <label>Category</label>
+      <select id="reportCategory">
+        <option value="speed_camera">Speed Camera</option>
+        <option value="red_light_camera">Red Light Camera</option>
+        <option value="police_checkpoint">Police Checkpoint</option>
+        <option value="itms_camera">ITMS Camera</option>
+        <option value="anpr_camera">ANPR Camera</option>
+        <option value="mobile_patrol">Mobile Patrol Zone</option>
+        <option value="community_reported">Other / Hidden Spot</option>
+      </select>
+    </div>
+    <div class="report-field">
+      <label>Description</label>
+      <textarea id="reportDesc" rows="3" placeholder="What kind of enforcement? Any details about timing?"></textarea>
+    </div>
+    <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">
+      <i class="fa-solid fa-info-circle"></i> Tap/click on the map to set the spot location, or it will use your current GPS position.
+    </p>
+    <div class="report-actions">
+      <button class="report-btn cancel" id="reportCancel">Cancel</button>
+      <button class="report-btn submit" id="reportSubmit"><i class="fa-solid fa-paper-plane"></i> Submit</button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
