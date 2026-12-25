@@ -274,7 +274,29 @@
         '<button class="popup-btn" onclick="window.challanApp.shareWhatsApp(\'' + spot.id + '\')" style="background:rgba(37,211,102,0.15);color:#25d366;min-width:auto;padding:6px 10px"><i class="fa-brands fa-whatsapp"></i></button>' +
         '<button class="popup-btn" onclick="window.challanApp.shareTelegram(\'' + spot.id + '\')" style="background:rgba(0,136,204,0.15);color:#0088cc;min-width:auto;padding:6px 10px"><i class="fa-brands fa-telegram"></i></button>' +
       '</div>' +
+      // Comments section
+      '<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px">' +
+        '<div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:4px"><i class="fa-solid fa-comments"></i> Comments</div>' +
+        '<div id="comments-' + spot.id + '" style="max-height:80px;overflow-y:auto;font-size:11px">' + getCommentsHtml(spot.id) + '</div>' +
+        '<div style="display:flex;gap:4px;margin-top:4px">' +
+          '<input type="text" id="commentInput-' + spot.id + '" placeholder="Add a comment..." style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-size:11px;outline:none" onkeypress="if(event.key===\'Enter\')window.challanApp.addComment(\'' + spot.id + '\')">' +
+          '<button onclick="window.challanApp.addComment(\'' + spot.id + '\')" style="background:var(--accent);color:white;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11px"><i class="fa-solid fa-paper-plane"></i></button>' +
+        '</div>' +
+      '</div>' +
     '</div>';
+  }
+
+  function getCommentsHtml(spotId) {
+    var comments = JSON.parse(localStorage.getItem('spotComments') || '{}');
+    var list = comments[spotId] || [];
+    if (list.length === 0) return '<div style="color:var(--text-muted);font-style:italic">No comments yet</div>';
+    var html = '';
+    list.forEach(function(c) {
+      html += '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.03)">' +
+        '<span style="color:var(--text)">' + c.text.replace(/</g, '&lt;') + '</span> ' +
+        '<span style="color:var(--text-muted);font-size:9px">' + c.time + '</span></div>';
+    });
+    return html;
   }
 
   function filterAndShowMarkers() {
@@ -434,6 +456,31 @@
       }
     }
 
+    // Top challan zones (districts with most high-severity spots)
+    var dangerEl = document.getElementById('dangerousAreas');
+    if (dangerEl) {
+      var distCounts = {};
+      CHALLAN_SPOTS.forEach(function(s) {
+        if (!distCounts[s.district]) distCounts[s.district] = { total: 0, high: 0 };
+        distCounts[s.district].total++;
+        if (s.severity === 'high') distCounts[s.district].high++;
+      });
+      var ranked = Object.keys(distCounts).map(function(d) {
+        var dist = getDistrictById(d);
+        return { id: d, label: dist ? dist.label : d, total: distCounts[d].total, high: distCounts[d].high, score: distCounts[d].high * 2 + distCounts[d].total };
+      });
+      ranked.sort(function(a, b) { return b.score - a.score; });
+      var dhtml = '';
+      ranked.slice(0, 5).forEach(function(r, i) {
+        var medal = i === 0 ? '<span style="color:#f44336">1.</span>' : (i === 1 ? '<span style="color:#ff9800">2.</span>' : '<span style="color:var(--text-muted)">' + (i + 1) + '.</span>');
+        dhtml += '<div style="padding:3px 0;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)">' +
+          medal + ' <span style="flex:1">' + r.label + '</span>' +
+          '<span style="color:#f44336;font-size:10px" title="High risk">' + r.high + 'H</span>' +
+          '<span style="color:var(--text-muted);font-size:10px">' + r.total + ' total</span></div>';
+      });
+      dangerEl.innerHTML = dhtml;
+    }
+
     // Recently added spots
     var recentList = document.getElementById('recentSpotsList');
     if (recentList) {
@@ -463,6 +510,44 @@
     }
     var sh = document.getElementById('statHigh');
     if (sh) sh.textContent = CHALLAN_SPOTS.filter(function(s) { return s.severity === 'high'; }).length;
+
+    // Analytics chart - category bars
+    var chartEl = document.getElementById('analyticsChart');
+    if (chartEl) {
+      var catCounts = {};
+      var maxCount = 0;
+      Object.keys(CHALLAN_CATEGORIES).forEach(function(k) {
+        var c = CHALLAN_CATEGORIES[k];
+        var count = CHALLAN_SPOTS.filter(function(s) { return s.category === c.id; }).length;
+        catCounts[c.id] = { label: c.label, color: c.color, count: count };
+        if (count > maxCount) maxCount = count;
+      });
+      var html = '';
+      Object.keys(catCounts).forEach(function(id) {
+        var c = catCounts[id];
+        var pct = maxCount > 0 ? Math.round(c.count / maxCount * 100) : 0;
+        html += '<div style="display:flex;align-items:center;gap:6px">' +
+          '<span style="width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-muted)">' + c.label + '</span>' +
+          '<div style="flex:1;height:14px;background:var(--bg);border-radius:4px;overflow:hidden">' +
+            '<div style="height:100%;width:' + pct + '%;background:' + c.color + ';border-radius:4px;transition:width 0.5s"></div>' +
+          '</div>' +
+          '<span style="color:var(--text);font-weight:600;min-width:24px;text-align:right">' + c.count + '</span></div>';
+      });
+      chartEl.innerHTML = html;
+    }
+
+    // Severity distribution bar
+    var sevBars = document.getElementById('severityBars');
+    if (sevBars) {
+      var high = CHALLAN_SPOTS.filter(function(s) { return s.severity === 'high'; }).length;
+      var med = CHALLAN_SPOTS.filter(function(s) { return s.severity === 'medium'; }).length;
+      var low = CHALLAN_SPOTS.filter(function(s) { return s.severity === 'low'; }).length;
+      var total = high + med + low || 1;
+      sevBars.innerHTML =
+        '<div style="width:' + (high / total * 100) + '%;background:#f44336;display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:700" title="High: ' + high + '">' + (high > 0 ? high : '') + '</div>' +
+        '<div style="width:' + (med / total * 100) + '%;background:#ff9800;display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:700" title="Medium: ' + med + '">' + (med > 0 ? med : '') + '</div>' +
+        '<div style="width:' + (low / total * 100) + '%;background:#4caf50;display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:700" title="Low: ' + low + '">' + (low > 0 ? low : '') + '</div>';
+    }
   }
 
   function initRouteChecker() {
@@ -894,6 +979,7 @@
         state.userPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         state.speed = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
         state.heading = pos.coords.heading;
+        if (state.tripStart && state.speed > (state.tripMaxSpeed || 0)) state.tripMaxSpeed = state.speed;
 
         updateGPSStatus('active');
         updateUserMarker();
@@ -1008,6 +1094,8 @@
 
     var nearest = null;
     var nearestDist = Infinity;
+    var nearbyCount = 0;
+    var nearbyHigh = 0;
 
     state.filteredSpots.forEach(function(spot) {
       var dist = getDistance(state.userPosition.lat, state.userPosition.lng, spot.lat, spot.lng);
@@ -1015,6 +1103,11 @@
       if (dist < nearestDist) {
         nearestDist = dist;
         nearest = spot;
+      }
+
+      if (dist < 5000) {
+        nearbyCount++;
+        if (spot.severity === 'high') nearbyHigh++;
       }
 
       if (dist <= state.settings.alertDistance && !state.alertedSpots.has(spot.id)) {
@@ -1027,6 +1120,15 @@
       }
     });
 
+    // Geofence zone alert
+    if (nearbyCount >= 5 && !state._lastZoneAlert) {
+      state._lastZoneAlert = Date.now();
+      showZoneAlert(nearbyCount, nearbyHigh);
+    }
+    if (nearbyCount < 3 && state._lastZoneAlert && Date.now() - state._lastZoneAlert > 60000) {
+      state._lastZoneAlert = null;
+    }
+
     var nearestInfo = document.getElementById('nearestSpotInfo');
     if (nearest && nearestDist < 50000) {
       nearestInfo.style.display = 'flex';
@@ -1036,9 +1138,60 @@
     }
   }
 
+  function updateTripHistoryUI() {
+    var trips = JSON.parse(localStorage.getItem('tripHistory') || '[]');
+    var container = document.getElementById('tripHistory');
+    var clearBtn = document.getElementById('btnClearTrips');
+    if (!container) return;
+    if (trips.length === 0) {
+      container.innerHTML = '<div style="color:var(--text-muted);font-style:italic">No trips recorded yet. Start Driving Alert Mode to track trips.</div>';
+      if (clearBtn) clearBtn.style.display = 'none';
+      return;
+    }
+    if (clearBtn) clearBtn.style.display = '';
+    var html = '';
+    trips.forEach(function(t) {
+      html += '<div style="padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px">' +
+        '<div style="flex:1"><strong>' + t.date + '</strong> ' + t.time + '</div>' +
+        '<span style="color:var(--text-muted)">' + t.duration + ' min</span>' +
+        '<span style="color:var(--accent)" title="Alerts">' + t.alerts + ' <i class="fa-solid fa-triangle-exclamation" style="font-size:9px"></i></span>' +
+        '<span style="color:#4285f4" title="Max Speed">' + t.maxSpeed + ' <i class="fa-solid fa-gauge-high" style="font-size:9px"></i></span>' +
+      '</div>';
+    });
+    container.innerHTML = html;
+  }
+
+  // Clear trip history
+  var clearTripsBtn = document.getElementById('btnClearTrips');
+  if (clearTripsBtn) {
+    clearTripsBtn.addEventListener('click', function() {
+      localStorage.removeItem('tripHistory');
+      updateTripHistoryUI();
+    });
+  }
+
+  // Load trip history on start
+  updateTripHistoryUI();
+
+  function showZoneAlert(count, highCount) {
+    var msg = 'High-density challan zone! ' + count + ' spots within 5km' + (highCount > 0 ? ' (' + highCount + ' high risk)' : '') + '. Stay alert!';
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('Challan Alert Zone', { body: msg, icon: 'icons/icon-192.png', tag: 'zone-alert' });
+    }
+    var banner = document.getElementById('alertBanner');
+    if (banner) {
+      document.getElementById('alertTitle').textContent = 'High-Density Zone!';
+      document.getElementById('alertDesc').textContent = count + ' spots within 5km' + (highCount > 0 ? ' (' + highCount + ' high risk)' : '');
+      document.getElementById('alertDistance').textContent = 'Stay alert - multiple checkpoints ahead';
+      banner.classList.add('visible');
+      setTimeout(function() { banner.classList.remove('visible'); }, 8000);
+    }
+  }
+
   function triggerAlert(spot, distance) {
     var cat = getCategoryById(spot.category);
     state.currentAlert = spot;
+    if (state.tripStart) state.tripAlerts = (state.tripAlerts || 0) + 1;
 
     document.getElementById('alertTitle').textContent = 'Challan Zone Ahead!';
     document.getElementById('alertDesc').textContent = cat.label + ' - ' + spot.name;
@@ -1377,6 +1530,11 @@
       state.settings.autoCenter = true;
       state.settings.soundEnabled = true;
 
+      // Start trip tracking
+      state.tripStart = Date.now();
+      state.tripAlerts = 0;
+      state.tripMaxSpeed = 0;
+
       try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); } catch(e) {}
 
       try {
@@ -1395,6 +1553,25 @@
       panel.classList.remove('active');
       if (driveInterval) { clearInterval(driveInterval); driveInterval = null; }
       state.settings.autoCenter = false;
+
+      // Save trip
+      if (state.tripStart) {
+        var duration = Math.round((Date.now() - state.tripStart) / 60000);
+        if (duration >= 1) {
+          var trips = JSON.parse(localStorage.getItem('tripHistory') || '[]');
+          trips.unshift({
+            date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+            time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+            duration: duration,
+            alerts: state.tripAlerts || 0,
+            maxSpeed: Math.round(state.tripMaxSpeed || 0)
+          });
+          if (trips.length > 20) trips = trips.slice(0, 20);
+          localStorage.setItem('tripHistory', JSON.stringify(trips));
+          updateTripHistoryUI();
+        }
+        state.tripStart = null;
+      }
 
       if (state._wakeLock) {
         state._wakeLock.release().catch(function(){});
@@ -1564,6 +1741,26 @@
       localStorage.setItem('spotVotes', JSON.stringify(votes));
       var el = document.getElementById('votes-' + spotId);
       if (el) el.textContent = votes[spotId];
+    },
+    addComment: function(spotId) {
+      var input = document.getElementById('commentInput-' + spotId);
+      if (!input || !input.value.trim()) return;
+      var comments = JSON.parse(localStorage.getItem('spotComments') || '{}');
+      if (!comments[spotId]) comments[spotId] = [];
+      var now = new Date();
+      comments[spotId].push({
+        text: input.value.trim(),
+        time: now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+      });
+      if (comments[spotId].length > 50) comments[spotId] = comments[spotId].slice(-50);
+      localStorage.setItem('spotComments', JSON.stringify(comments));
+      var container = document.getElementById('comments-' + spotId);
+      if (container) container.innerHTML = getCommentsHtml(spotId);
+      input.value = '';
+    },
+    loadComments: function(spotId) {
+      var container = document.getElementById('comments-' + spotId);
+      if (container) container.innerHTML = getCommentsHtml(spotId);
     }
   };
 
@@ -1734,6 +1931,29 @@
       });
     }, { threshold: 0.1 });
   }
+
+  // ---- SHARE APP ----
+  var shareAppBtn = document.getElementById('btnShareApp');
+  if (shareAppBtn) {
+    shareAppBtn.addEventListener('click', function() {
+      var url = 'https://priyanshu007z.github.io/challan-alert/';
+      var text = 'Check out Challan Alert - Find traffic challan spots, hidden cameras & police checkpoints across UP! Free real-time alerts while driving.';
+      if (navigator.share) {
+        navigator.share({ title: 'Challan Alert', text: text, url: url }).catch(function() {});
+      } else {
+        navigator.clipboard.writeText(text + ' ' + url).then(function() {
+          shareAppBtn.innerHTML = '<i class="fa-solid fa-check"></i> Link Copied!';
+          setTimeout(function() { shareAppBtn.innerHTML = '<i class="fa-solid fa-share-from-square"></i> Share This App'; }, 2000);
+        });
+      }
+    });
+  }
+
+  // Visitor counter (local simulation)
+  var visits = parseInt(localStorage.getItem('visitCount') || '0') + 1;
+  localStorage.setItem('visitCount', JSON.stringify(visits));
+  var vcEl = document.getElementById('visitorCount');
+  if (vcEl) vcEl.textContent = visits + (visits === 1 ? ' visit' : ' visits');
 
   // ---- START ----
   if (document.readyState === 'loading') {

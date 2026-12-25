@@ -605,6 +605,37 @@
       100% { transform: scale(2.5); opacity: 0; }
     }
 
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sidebar-section {
+      animation: slideUp 0.3s ease-out;
+    }
+
+    .spot-card {
+      animation: fadeIn 0.25s ease-out;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .spot-card:active {
+      transform: scale(0.98);
+    }
+
+    .chip {
+      transition: all 0.15s ease;
+    }
+
+    .chip:active {
+      transform: scale(0.95);
+    }
+
     .status-spacer { flex: 1; }
 
     .status-nearest {
@@ -1334,6 +1365,16 @@
       </div>
     </div>
 
+    <!-- Analytics Chart -->
+    <div class="sidebar-section">
+      <h3><i class="fa-solid fa-chart-bar" style="color:#9c27b0"></i> Spot Analytics</h3>
+      <div id="analyticsChart" style="display:flex;flex-direction:column;gap:4px;font-size:11px"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--text-muted)">
+        <span>Severity Distribution</span>
+      </div>
+      <div id="severityBars" style="display:flex;gap:3px;height:24px;margin-top:4px;border-radius:6px;overflow:hidden"></div>
+    </div>
+
     <!-- Route Checker -->
     <div class="sidebar-section">
       <h3><i class="fa-solid fa-route" style="color:#ff9800"></i> Route Checker</h3>
@@ -1344,6 +1385,12 @@
         <button id="btnCheckRoute" style="background:var(--accent);color:white;border:none;border-radius:8px;padding:8px;font-size:12px;font-weight:600;cursor:pointer"><i class="fa-solid fa-magnifying-glass-location"></i> Check Route</button>
       </div>
       <div id="routeResults" style="margin-top:8px;font-size:12px;display:none"></div>
+    </div>
+
+    <!-- Most Dangerous Areas -->
+    <div class="sidebar-section">
+      <h3><i class="fa-solid fa-skull-crossbones" style="color:#f44336"></i> Top Challan Zones</h3>
+      <div id="dangerousAreas" style="font-size:12px"></div>
     </div>
 
     <!-- Recently Added -->
@@ -1359,6 +1406,25 @@
 
     <!-- Spot List -->
     <div class="spot-list-container" id="spotList"></div>
+
+    <!-- Trip History -->
+    <div class="sidebar-section">
+      <h3><i class="fa-solid fa-car-side" style="color:#ff9800"></i> Trip History</h3>
+      <div id="tripHistory" style="font-size:12px;max-height:120px;overflow-y:auto">
+        <div style="color:var(--text-muted);font-style:italic">No trips recorded yet. Start Driving Alert Mode to track trips.</div>
+      </div>
+      <button id="btnClearTrips" style="margin-top:6px;background:none;border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text-muted);font-size:11px;cursor:pointer;display:none"><i class="fa-solid fa-trash"></i> Clear History</button>
+    </div>
+
+    <!-- Share App -->
+    <div class="sidebar-section" style="text-align:center">
+      <button id="btnShareApp" style="background:linear-gradient(135deg, var(--accent), #9c27b0);color:white;border:none;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:600;cursor:pointer;width:100%">
+        <i class="fa-solid fa-share-from-square"></i> Share This App
+      </button>
+      <div style="margin-top:8px;font-size:11px;color:var(--text-muted)">
+        Help others avoid challans! <span id="visitorCount" style="color:var(--accent);font-weight:600"></span>
+      </div>
+    </div>
 
     <!-- Disclaimer -->
     <div class="disclaimer">
@@ -1533,7 +1599,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="js/data.js?v=17"></script>
-  <script src="js/app.js?v=17"></script>
+  <script src="js/data.js?v=18"></script>
+  <script src="js/app.js?v=18"></script>
 </body>
 </html>
