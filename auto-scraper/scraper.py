@@ -674,17 +674,6 @@ def unlimited_search(area, state=''):
     return _dedup(all_results)
 
 
-def follow_links(text, depth=1):
-    """Follow internal links from an article to discover more pages."""
-    links = []
-    for m in re.finditer(r'https?://[^\s<>"\']+', text):
-        url = m.group(0).rstrip('.,;:)')
-        domain = urlparse(url).netloc.lower()
-        if not any(d in domain for d in SKIP_DOMAINS) and len(url) < 300:
-            links.append(url)
-    return links[:5]
-
-
 # ============================================================
 # GEOCODING (Nominatim — free, no API key)
 # ============================================================
