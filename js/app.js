@@ -5,6 +5,8 @@
 (function() {
   'use strict';
 
+  function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
   // ---- STATE ----
   const state = {
     map: null,
@@ -220,7 +222,7 @@
           var cat = getCategoryById(n.spot.category);
           html += '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05)">' +
             '<span style="color:' + (cat ? cat.color : '#888') + '"><i class="fa-solid ' + (cat ? cat.icon : '') + '"></i></span> ' +
-            n.spot.name + ' <span style="color:var(--text-muted)">(' + formatDistance(n.distance) + ')</span></div>';
+            esc(n.spot.name) + ' <span style="color:var(--text-muted)">(' + formatDistance(n.distance) + ')</span></div>';
         });
         html += '</div>';
       }
@@ -294,12 +296,12 @@
       '<div class="popup-header">' +
         '<div class="popup-icon" style="background:' + cat.color + '"><i class="fa-solid ' + cat.icon + '"></i></div>' +
         '<div style="flex:1">' +
-          '<div class="popup-title">' + spot.name + '</div>' +
+          '<div class="popup-title">' + esc(spot.name) + '</div>' +
           '<div class="popup-category">' + cat.label + '</div>' +
         '</div>' +
         '<button onclick="window.challanApp.toggleFavorite(\'' + spot.id + '\')" style="background:none;border:none;cursor:pointer;font-size:18px;color:' + (isFav ? '#f9a825' : 'var(--text-muted)') + '" title="' + (isFav ? 'Remove from favorites' : 'Add to favorites') + '"><i class="fa-' + (isFav ? 'solid' : 'regular') + ' fa-star"></i></button>' +
       '</div>' +
-      '<div class="popup-desc">' + (spot.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>' +
+      '<div class="popup-desc">' + esc(spot.description) + '</div>' +
       '<div class="popup-tags">' + violationTags + '</div>' +
       '<div class="popup-info-row"><i class="fa-solid fa-clock"></i> ' + spot.activeHours + '</div>' +
       '<div class="popup-info-row"><i class="fa-solid fa-map-pin"></i> ' + (dist ? dist.label : spot.district) + '</div>' +
@@ -509,7 +511,7 @@
       districtData.forEach(function(d) {
         var opt = document.createElement('option');
         opt.value = d.id;
-        opt.textContent = d.label + ' (' + d.count + ' spots)';
+        opt.textContent = d.label + ' (' + d.count + (d.count === 1 ? ' spot' : ' spots') + ')';
         jumpSelect.appendChild(opt);
       });
       jumpSelect.addEventListener('change', function() {
@@ -878,7 +880,7 @@
         '<div class="spot-card-header">' +
           '<div class="spot-card-icon" style="background:' + cat.color + '"><i class="fa-solid ' + cat.icon + '"></i></div>' +
           '<div style="flex:1">' +
-            '<div class="spot-card-title">' + spot.name + (isFav ? ' <i class="fa-solid fa-star" style="color:#f9a825;font-size:10px"></i>' : '') + '</div>' +
+            '<div class="spot-card-title">' + esc(spot.name) + (isFav ? ' <i class="fa-solid fa-star" style="color:#f9a825;font-size:10px"></i>' : '') + '</div>' +
             '<div class="spot-card-meta">' +
               '<span class="spot-card-badge ' + severityClass + '">' + spot.severity + '</span>' +
               (isAiSpot(spot) ? '<span style="color:#4285f4;font-size:9px"><i class="fa-solid fa-robot"></i></span>' : '') +
@@ -910,7 +912,7 @@
           var severityClass = 'badge-' + spot.severity;
           var distText = spot._distance ? formatDistance(spot._distance) : '';
           var isFav = state.favorites.has(spot.id);
-          extraHtml += '<div class="spot-card" data-id="' + spot.id + '"><div class="spot-card-header"><div class="spot-card-icon" style="background:' + cat.color + '"><i class="fa-solid ' + cat.icon + '"></i></div><div style="flex:1"><div class="spot-card-title">' + spot.name + (isFav ? ' <i class="fa-solid fa-star" style="color:#f9a825;font-size:10px"></i>' : '') + '</div><div class="spot-card-meta"><span class="spot-card-badge ' + severityClass + '">' + spot.severity + '</span>' + (isAiSpot(spot) ? '<span style="color:#4285f4;font-size:9px"><i class="fa-solid fa-robot"></i></span>' : '') + '<span class="spot-card-district">' + spot.district + '</span>' + (distText ? '<span class="spot-card-distance"><i class="fa-solid fa-location-arrow"></i> ' + distText + '</span>' : '') + '</div></div></div></div>';
+          extraHtml += '<div class="spot-card" data-id="' + spot.id + '"><div class="spot-card-header"><div class="spot-card-icon" style="background:' + cat.color + '"><i class="fa-solid ' + cat.icon + '"></i></div><div style="flex:1"><div class="spot-card-title">' + esc(spot.name) + (isFav ? ' <i class="fa-solid fa-star" style="color:#f9a825;font-size:10px"></i>' : '') + '</div><div class="spot-card-meta"><span class="spot-card-badge ' + severityClass + '">' + spot.severity + '</span>' + (isAiSpot(spot) ? '<span style="color:#4285f4;font-size:9px"><i class="fa-solid fa-robot"></i></span>' : '') + '<span class="spot-card-district">' + spot.district + '</span>' + (distText ? '<span class="spot-card-distance"><i class="fa-solid fa-location-arrow"></i> ' + distText + '</span>' : '') + '</div></div></div></div>';
         });
         this.insertAdjacentHTML('beforebegin', extraHtml);
         if (RENDER_LIMIT >= spots.length) this.remove();
@@ -1146,7 +1148,7 @@
           html += '<div class="search-result-item" data-type="spot" data-id="' + spot.id + '">' +
             '<div class="search-result-icon" style="background:' + cat.color + '"><i class="fa-solid ' + cat.icon + '"></i></div>' +
             '<div class="search-result-info">' +
-              '<div class="search-result-name">' + spot.name + '</div>' +
+              '<div class="search-result-name">' + esc(spot.name) + '</div>' +
               '<div class="search-result-meta">' + cat.label + ' &middot; ' + spot.district + '</div>' +
             '</div></div>';
         });
