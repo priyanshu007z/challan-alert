@@ -212,6 +212,7 @@
       var marker = L.marker([spot.lat, spot.lng], { icon: icon });
       marker.spotData = spot;
       marker.bindPopup(createPopupContent(spot), { maxWidth: 300, className: '' });
+      marker.on('popupopen', function() { trackRecentView(spot); });
 
       state.markers.push(marker);
     });
@@ -1780,6 +1781,14 @@
       var container = document.getElementById('comments-' + spotId);
       if (container) container.innerHTML = getCommentsHtml(spotId);
     },
+    flyToSpot: function(spotId) {
+      var spot = CHALLAN_SPOTS.find(function(s) { return s.id === spotId; });
+      if (!spot) return;
+      state.map.flyTo([spot.lat, spot.lng], 16, { duration: 0.5 });
+      state.markers.forEach(function(m) {
+        if (m.spotData && m.spotData.id === spotId) m.openPopup();
+      });
+    },
     toggleFavorite: function(spotId) {
       if (state.favorites.has(spotId)) {
         state.favorites.delete(spotId);
@@ -1975,6 +1984,36 @@
       }
     });
   }
+
+  // Recently viewed tracker
+  function trackRecentView(spot) {
+    var viewed = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+    viewed = viewed.filter(function(v) { return v.id !== spot.id; });
+    viewed.unshift({ id: spot.id, name: spot.name, time: Date.now() });
+    if (viewed.length > 10) viewed = viewed.slice(0, 10);
+    localStorage.setItem('recentlyViewed', JSON.stringify(viewed));
+    updateRecentlyViewedUI();
+  }
+
+  function updateRecentlyViewedUI() {
+    var container = document.getElementById('recentlyViewed');
+    if (!container) return;
+    var viewed = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+    if (viewed.length === 0) {
+      container.innerHTML = '<div style="color:var(--text-muted);font-style:italic">Click on spots to track viewed history</div>';
+      return;
+    }
+    var html = '';
+    viewed.forEach(function(v) {
+      var ago = Math.round((Date.now() - v.time) / 60000);
+      var timeStr = ago < 1 ? 'Just now' : (ago < 60 ? ago + 'm ago' : Math.round(ago / 60) + 'h ago');
+      html += '<div style="padding:3px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;cursor:pointer" onclick="window.challanApp.flyToSpot(\'' + v.id + '\')">' +
+        '<span style="color:var(--text)">' + v.name + '</span>' +
+        '<span style="color:var(--text-muted);font-size:10px">' + timeStr + '</span></div>';
+    });
+    container.innerHTML = html;
+  }
+  updateRecentlyViewedUI();
 
   // Back to top button
   var sidebar = document.getElementById('sidebar');
