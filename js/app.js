@@ -93,7 +93,7 @@
   const TILES = {
     street: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    dark: 'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png'
+    dark: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
   };
 
   // ---- INIT ----
@@ -159,8 +159,9 @@
     });
 
     state.darkTileLayer = L.tileLayer(TILES.dark, {
-      attribution: '&copy; CartoDB',
-      maxZoom: 19
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+      className: 'dark-tiles'
     });
 
     state.markerCluster = L.markerClusterGroup({
