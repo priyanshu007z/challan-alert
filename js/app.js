@@ -19,6 +19,7 @@
     heading: null,
     activeCategories: new Set(Object.keys(CHALLAN_CATEGORIES).map(k => CHALLAN_CATEGORIES[k].id)),
     activeDistricts: new Set(Object.keys(DISTRICTS).map(k => DISTRICTS[k].id)),
+    activeSources: new Set(['manual', 'ai']),
     settings: {
       alertDistance: 500,
       soundEnabled: true,
@@ -36,6 +37,10 @@
     satelliteTileLayer: null,
     audioContext: null
   };
+
+  function isAiSpot(spot) {
+    return spot.source && spot.source.indexOf('AI Agent') !== -1;
+  }
 
   // ---- TILE LAYERS ----
   const TILES = {
@@ -166,6 +171,10 @@
       '<div class="popup-info-row"><i class="fa-solid fa-location-dot" style="color:#4285f4"></i> <span style="font-size:10px;color:#8892a4;cursor:pointer" onclick="window.challanApp.copyCoords(' + spot.lat + ',' + spot.lng + ')">' + spot.lat.toFixed(6) + ', ' + spot.lng.toFixed(6) + ' <i class="fa-regular fa-copy"></i></span></div>' +
       '<div class="popup-info-row">' +
         '<span class="spot-card-badge ' + severityClass + '">' + spot.severity + ' risk</span>' +
+        (isAiSpot(spot)
+          ? '<span style="color:#4285f4;font-size:11px;background:rgba(66,133,244,0.12);padding:2px 8px;border-radius:10px"><i class="fa-solid fa-robot"></i> AI Found</span>'
+          : '<span style="color:#4caf50;font-size:11px;background:rgba(76,175,80,0.12);padding:2px 8px;border-radius:10px"><i class="fa-solid fa-user"></i> Manual</span>') +
+        ' ' +
         (spot.verified ? '<span style="color:#4caf50;font-size:11px"><i class="fa-solid fa-circle-check"></i> Verified</span>' : '<span style="color:#f9a825;font-size:11px"><i class="fa-solid fa-circle-question"></i> Unverified</span>') +
       '</div>' +
       distanceText +
@@ -186,8 +195,10 @@
       var categoryMatch = state.activeCategories.has(spot.category);
       var districtMatch = state.activeDistricts.has(spot.district);
       var verifiedMatch = !state.settings.verifiedOnly || spot.verified;
+      var spotSource = isAiSpot(spot) ? 'ai' : 'manual';
+      var sourceMatch = state.activeSources.has(spotSource);
 
-      if (categoryMatch && districtMatch && verifiedMatch) {
+      if (categoryMatch && districtMatch && verifiedMatch && sourceMatch) {
         state.markerCluster.addLayer(marker);
         state.filteredSpots.push(spot);
       }
@@ -261,6 +272,64 @@
         filterAndShowMarkers();
       });
     });
+
+    // Source filter chips
+    document.querySelectorAll('.source-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        var source = this.dataset.source;
+        this.classList.toggle('active');
+        if (this.classList.contains('active')) {
+          state.activeSources.add(source);
+          this.style.opacity = '1';
+        } else {
+          state.activeSources.delete(source);
+          this.style.opacity = '0.4';
+        }
+        filterAndShowMarkers();
+      });
+    });
+
+    // Source counts + AI stats
+    updateSourceStats();
+  }
+
+  function updateSourceStats() {
+    var manualCount = 0;
+    var aiCount = 0;
+    CHALLAN_SPOTS.forEach(function(s) {
+      if (isAiSpot(s)) aiCount++;
+      else manualCount++;
+    });
+    var mc = document.getElementById('manualCount');
+    var ac = document.getElementById('aiCount');
+    if (mc) mc.textContent = manualCount;
+    if (ac) ac.textContent = aiCount;
+
+    // AI Stats section
+    var statsSection = document.getElementById('aiStatsSection');
+    if (aiCount > 0 && statsSection) {
+      statsSection.style.display = 'block';
+      var spotsEl = document.getElementById('aiSpotsCount');
+      if (spotsEl) spotsEl.textContent = aiCount;
+
+      // Find most recent AI spot
+      var latestAi = null;
+      CHALLAN_SPOTS.forEach(function(s) {
+        if (isAiSpot(s) && s.lastUpdated) {
+          if (!latestAi || s.lastUpdated > latestAi.lastUpdated) latestAi = s;
+        }
+      });
+      var lastRunEl = document.getElementById('aiLastRun');
+      if (lastRunEl && latestAi) lastRunEl.textContent = latestAi.lastUpdated;
+
+      var statusEl = document.getElementById('aiLearningStatus');
+      if (statusEl) {
+        if (aiCount < 10) statusEl.textContent = 'Learning...';
+        else if (aiCount < 50) statusEl.textContent = 'Getting smarter';
+        else if (aiCount < 200) statusEl.textContent = 'Well trained';
+        else statusEl.textContent = 'Expert level';
+      }
+    }
   }
 
   function updateSpotList() {

@@ -1249,6 +1249,29 @@
       <div class="category-filters" id="categoryFilters"></div>
     </div>
 
+    <!-- Source Filter -->
+    <div class="sidebar-section">
+      <h3>Source</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="source-chip active" data-source="manual" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;background:rgba(76,175,80,0.15);border:1px solid rgba(76,175,80,0.4);cursor:pointer;font-size:12px;color:#4caf50;transition:all .2s">
+          <i class="fa-solid fa-user"></i> Manual <span class="source-count" id="manualCount">0</span>
+        </div>
+        <div class="source-chip active" data-source="ai" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;background:rgba(66,133,244,0.15);border:1px solid rgba(66,133,244,0.4);cursor:pointer;font-size:12px;color:#4285f4;transition:all .2s">
+          <i class="fa-solid fa-robot"></i> AI Agent <span class="source-count" id="aiCount">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Agent Stats -->
+    <div class="sidebar-section" id="aiStatsSection" style="display:none">
+      <h3><i class="fa-solid fa-robot" style="color:#4285f4"></i> AI Agent Stats</h3>
+      <div style="font-size:12px;color:var(--text-secondary);line-height:1.8">
+        <div>Spots discovered: <strong id="aiSpotsCount" style="color:#4285f4">0</strong></div>
+        <div>Last active: <strong id="aiLastRun" style="color:var(--text)">Never</strong></div>
+        <div>Learning status: <strong id="aiLearningStatus" style="color:#4caf50">Starting</strong></div>
+      </div>
+    </div>
+
     <!-- Spot Count -->
     <div class="spot-count-info" id="spotCountInfo">
       Showing <strong>0</strong> spots
@@ -1423,7 +1446,7 @@
   <!-- Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-  <script src="js/data.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/data.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>
