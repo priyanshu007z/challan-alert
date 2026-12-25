@@ -662,6 +662,14 @@
       font-size: 9px !important;
     }
 
+    /* Print styles */
+    @media print {
+      .header, .map-controls, .status-bar, .drive-mode-panel, .alert-banner, .loading-screen, #offlineBanner, #btnBackToTop { display: none !important; }
+      #sidebar { position: static; width: 100%; height: auto; overflow: visible; }
+      #map { display: none; }
+      .spot-card { break-inside: avoid; border: 1px solid #ccc; margin-bottom: 8px; }
+    }
+
     .status-spacer { flex: 1; }
 
     .status-nearest {
@@ -1311,15 +1319,15 @@
   <div id="offlineBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:10001;background:#f44336;color:white;text-align:center;padding:6px;font-size:12px;font-weight:600"><i class="fa-solid fa-wifi-slash"></i> You're offline — cached data shown</div>
 
   <!-- Header -->
-  <header class="header">
-    <div class="header-logo">
-      <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+  <header class="header" role="banner">
+    <div class="header-logo" aria-label="Challan Alert">
+      <div class="logo-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
       <span>Challan<span class="accent">Alert</span></span>
     </div>
     <div class="header-center">
       <div class="search-container" id="searchContainer">
         <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" id="searchInput" placeholder="Search any place, challan spots, areas..." autocomplete="off">
+        <input type="text" id="searchInput" placeholder="Search any place, challan spots, areas..." autocomplete="off" aria-label="Search places and challan spots">
         <div class="search-results" id="searchResults"></div>
       </div>
     </div>
@@ -1335,7 +1343,7 @@
   </header>
 
   <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" role="complementary" aria-label="Challan spot filters and information">
     <!-- Mobile Search -->
     <div class="search-mobile">
       <div class="search-container">
@@ -1502,7 +1510,7 @@
   </aside>
 
   <!-- Map -->
-  <div id="map"></div>
+  <div id="map" role="main" aria-label="Interactive challan spot map"></div>
 
   <!-- Map Controls -->
   <div class="map-controls">
