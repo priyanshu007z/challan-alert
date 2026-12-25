@@ -62,8 +62,52 @@ const DISTRICTS = {
   JAUNPUR: { id: 'jaunpur', label: 'Jaunpur', center: [25.7464, 82.6836] },
   MIRZAPUR: { id: 'mirzapur', label: 'Mirzapur', center: [25.1500, 82.5800] },
   SONBHADRA: { id: 'sonbhadra', label: 'Sonbhadra', center: [24.6950, 83.0650] },
-  BHADOHI: { id: 'bhadohi', label: 'Bhadohi (Sant Ravidas Nagar)', center: [25.3950, 82.5700] },
-  GHAZIPUR: { id: 'ghazipur', label: 'Ghazipur', center: [25.5878, 83.5747] }
+  BHADOHI: { id: 'bhadohi', label: 'Bhadohi', center: [25.3950, 82.5700] },
+  GHAZIPUR: { id: 'ghazipur', label: 'Ghazipur', center: [25.5878, 83.5747] },
+  LUCKNOW: { id: 'lucknow', label: 'Lucknow', center: [26.8467, 80.9462] },
+  KANPUR: { id: 'kanpur', label: 'Kanpur Nagar', center: [26.4499, 80.3319] },
+  PRAYAGRAJ: { id: 'prayagraj', label: 'Prayagraj', center: [25.4358, 81.8463] },
+  NOIDA: { id: 'noida', label: 'Gautam Buddha Nagar', center: [28.5355, 77.3910] },
+  GHAZIABAD: { id: 'ghaziabad', label: 'Ghaziabad', center: [28.6692, 77.4538] },
+  MEERUT: { id: 'meerut', label: 'Meerut', center: [28.9845, 77.7064] },
+  AGRA: { id: 'agra', label: 'Agra', center: [27.1767, 78.0081] },
+  MATHURA: { id: 'mathura', label: 'Mathura', center: [27.4924, 77.6737] },
+  ALIGARH: { id: 'aligarh', label: 'Aligarh', center: [27.8974, 78.0880] },
+  SAHARANPUR: { id: 'saharanpur', label: 'Saharanpur', center: [29.9680, 77.5460] },
+  MUZAFFARNAGAR: { id: 'muzaffarnagar', label: 'Muzaffarnagar', center: [29.4727, 77.7085] },
+  BULANDSHAHR: { id: 'bulandshahr', label: 'Bulandshahr', center: [28.4070, 77.8498] },
+  BAREILLY: { id: 'bareilly', label: 'Bareilly', center: [28.3670, 79.4304] },
+  MORADABAD: { id: 'moradabad', label: 'Moradabad', center: [28.8386, 78.7733] },
+  GORAKHPUR: { id: 'gorakhpur', label: 'Gorakhpur', center: [26.7606, 83.3732] },
+  AYODHYA: { id: 'ayodhya', label: 'Ayodhya', center: [26.7922, 82.1998] },
+  AZAMGARH: { id: 'azamgarh', label: 'Azamgarh', center: [26.0735, 83.1854] },
+  BALLIA: { id: 'ballia', label: 'Ballia', center: [25.7603, 84.1489] },
+  DEORIA: { id: 'deoria', label: 'Deoria', center: [26.5024, 83.7791] },
+  SULTANPUR: { id: 'sultanpur', label: 'Sultanpur', center: [26.2648, 82.0727] },
+  PRATAPGARH: { id: 'pratapgarh', label: 'Pratapgarh', center: [25.8972, 81.9403] },
+  JHANSI: { id: 'jhansi', label: 'Jhansi', center: [25.4484, 78.5685] },
+  ETAWAH: { id: 'etawah', label: 'Etawah', center: [26.7855, 79.0241] },
+  FIROZABAD: { id: 'firozabad', label: 'Firozabad', center: [27.1591, 78.3957] },
+  BARABANKI: { id: 'barabanki', label: 'Barabanki', center: [26.9320, 81.1868] },
+  SITAPUR: { id: 'sitapur', label: 'Sitapur', center: [27.5705, 80.6821] },
+  UNNAO: { id: 'unnao', label: 'Unnao', center: [26.5393, 80.4880] },
+  RAE_BARELI: { id: 'rae_bareli', label: 'Rae Bareli', center: [26.2345, 81.2329] },
+  FATEHPUR: { id: 'fatehpur', label: 'Fatehpur', center: [25.9304, 80.8139] },
+  BASTI: { id: 'basti', label: 'Basti', center: [26.7955, 82.7276] },
+  MAU: { id: 'mau', label: 'Mau', center: [25.9417, 83.5616] },
+  KUSHINAGAR: { id: 'kushinagar', label: 'Kushinagar', center: [26.7397, 83.8889] },
+  MAHARAJGANJ: { id: 'maharajganj', label: 'Maharajganj', center: [27.1245, 83.5597] },
+  HARDOI: { id: 'hardoi', label: 'Hardoi', center: [27.3942, 80.1313] },
+  SHAHJAHANPUR: { id: 'shahjahanpur', label: 'Shahjahanpur', center: [27.8814, 79.9109] },
+  RAMPUR: { id: 'rampur', label: 'Rampur', center: [28.7930, 79.0260] },
+  MAINPURI: { id: 'mainpuri', label: 'Mainpuri', center: [27.2348, 79.0245] },
+  HATHRAS: { id: 'hathras', label: 'Hathras', center: [27.5963, 78.0519] },
+  SAMBHAL: { id: 'sambhal', label: 'Sambhal', center: [28.5839, 78.5696] },
+  HAPUR: { id: 'hapur', label: 'Hapur', center: [28.7307, 77.7759] },
+  SHAMLI: { id: 'shamli', label: 'Shamli', center: [29.4489, 77.3151] },
+  BAGHPAT: { id: 'baghpat', label: 'Baghpat', center: [28.9449, 77.2185] },
+  PILIBHIT: { id: 'pilibhit', label: 'Pilibhit', center: [28.6316, 79.8042] },
+  BIJNOR: { id: 'bijnor', label: 'Bijnor', center: [29.3724, 78.1365] }
 };
 
 const CHALLAN_SPOTS = [
@@ -2179,5 +2223,548 @@ const CHALLAN_SPOTS = [
     description: 'Sonbhadra district issued 34,000+ challans with Rs 4.65 crore+ in fines (through Nov 2026). Heavy enforcement across all highways and town areas. Mineral transport vehicles monitored via radio frequency.',
     violations: ['Helmet', 'Speed', 'Overloading', 'Documents', 'Illegal Mining Transport'],
     activeHours: 'All hours', source: 'ITDC India Nov 2026', verified: true, lastUpdated: '2026-11'
+  },
+
+  // ============================================================
+  // LUCKNOW - State Capital - Heavy ITMS & Enforcement
+  // ============================================================
+  {
+    id: 'lko-001', name: 'Hazratganj Crossing - ITMS Camera', lat: 26.8498, lng: 80.9469,
+    category: 'itms_camera', district: 'lucknow', severity: 'high',
+    description: 'Major ITMS-monitored intersection in heart of Lucknow. AI-powered cameras detect helmet, red light, wrong-side violations. Part of 300+ ITMS camera network.',
+    violations: ['Helmet', 'Red Light', 'Wrong Side', 'No Entry'],
+    activeHours: '24/7', source: 'Lucknow Smart City ITMS', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'lko-002', name: 'Charbagh Railway Station - Police Checkpoint', lat: 26.8554, lng: 80.9218,
+    category: 'police_checkpoint', district: 'lucknow', severity: 'high',
+    description: 'Heavy traffic police presence near main railway station. Frequent helmet, document and parking violation checks. Major crackdown zone.',
+    violations: ['Helmet', 'Parking', 'Documents', 'Triple Riding'],
+    activeHours: '8AM-11PM', source: 'News Reports', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'lko-003', name: 'Gomti Nagar Vikas Nagar Crossing', lat: 26.8520, lng: 81.0032,
+    category: 'itms_camera', district: 'lucknow', severity: 'high',
+    description: 'ITMS camera-equipped crossing in upscale Gomti Nagar. AI cameras with ANPR for automatic number plate recognition and violation detection.',
+    violations: ['Speed', 'Red Light', 'Wrong Side', 'Helmet'],
+    activeHours: '24/7', source: 'Smart City ITMS', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'lko-004', name: 'Hussainganj - Speed Camera Zone', lat: 26.8560, lng: 80.9420,
+    category: 'speed_camera', district: 'lucknow', severity: 'high',
+    description: 'Speed detection cameras on the main road near Hussainganj. Part of Lucknow city speed enforcement network.',
+    violations: ['Speed', 'Red Light'],
+    activeHours: '24/7', source: 'Traffic Police Lucknow', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'lko-005', name: 'Amausi - Lucknow-Agra Expressway Toll', lat: 26.7628, lng: 80.8842,
+    category: 'speed_camera', district: 'lucknow', severity: 'high',
+    description: 'Speed cameras and enforcement at Lucknow-Agra Expressway entry. NHAI speed cameras with average speed detection between toll plazas. Rs 2000+ fine for overspeeding.',
+    violations: ['Speed', 'No FASTag', 'Lane Discipline'],
+    activeHours: '24/7', source: 'NHAI / Expressway Authority', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'lko-006', name: 'Faizabad Road - ITMS Camera', lat: 26.8730, lng: 81.0150,
+    category: 'itms_camera', district: 'lucknow', severity: 'medium',
+    description: 'ITMS cameras along Faizabad Road monitoring traffic violations. High density area with frequent e-challans.',
+    violations: ['Helmet', 'Red Light', 'Wrong Side', 'Triple Riding'],
+    activeHours: '24/7', source: 'Smart City ITMS', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'lko-007', name: 'Kanpur Road - Police Challan Zone', lat: 26.8200, lng: 80.8900,
+    category: 'police_checkpoint', district: 'lucknow', severity: 'high',
+    description: 'Major enforcement zone on Lucknow-Kanpur highway section. Drunk driving checks, overloading enforcement. Part of highway patrol operations.',
+    violations: ['Drunk Driving', 'Overloading', 'Speed', 'Documents'],
+    activeHours: 'Evening & Night', source: 'UP Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'lko-008', name: 'Indira Nagar - Red Light Camera', lat: 26.8750, lng: 81.0300,
+    category: 'red_light_camera', district: 'lucknow', severity: 'medium',
+    description: 'Red light violation cameras at key Indira Nagar crossings. Auto-generated e-challans for signal jumping.',
+    violations: ['Red Light', 'Helmet', 'Wrong Side'],
+    activeHours: '24/7', source: 'Traffic Police Lucknow', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'lko-009', name: 'Shaheed Path - Speed Camera', lat: 26.8100, lng: 81.0200,
+    category: 'speed_camera', district: 'lucknow', severity: 'high',
+    description: 'Wide road with speed cameras. Known for overspeeding challans especially at night. 60 km/h limit enforced.',
+    violations: ['Speed', 'Lane Discipline'],
+    activeHours: '24/7', source: 'Traffic Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'lko-010', name: 'Lucknow-Sultanpur Road - Highway Patrol', lat: 26.8300, lng: 81.0800,
+    category: 'mobile_patrol', district: 'lucknow', severity: 'medium',
+    description: 'Highway patrol zone on NH-56 towards Sultanpur. Interceptor vehicles with speed guns deployed regularly.',
+    violations: ['Speed', 'Overloading', 'Documents', 'Drunk Driving'],
+    activeHours: 'Random patrols', source: 'Highway Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // NOIDA / GREATER NOIDA - Heavy ANPR & Speed Camera Network
+  // ============================================================
+  {
+    id: 'nda-001', name: 'Noida-Greater Noida Expressway - Speed Camera', lat: 28.5000, lng: 77.3900,
+    category: 'speed_camera', district: 'noida', severity: 'high',
+    description: 'Multiple speed cameras on the Noida-Greater Noida Expressway. Average speed detection system between entry/exit. Speed limit 100 km/h, heavily enforced.',
+    violations: ['Speed', 'Lane Discipline', 'No FASTag'],
+    activeHours: '24/7', source: 'Noida Authority', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'nda-002', name: 'Sector 18 Atta Market - Red Light Camera', lat: 28.5706, lng: 77.3261,
+    category: 'red_light_camera', district: 'noida', severity: 'high',
+    description: 'Major commercial area with RLVD (Red Light Violation Detection) cameras. Automatic e-challans. Rs 500-1000 fine.',
+    violations: ['Red Light', 'Wrong Side', 'Parking'],
+    activeHours: '24/7', source: 'Traffic Police Noida', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'nda-003', name: 'Mahamaya Flyover - ANPR Camera', lat: 28.5820, lng: 77.3310,
+    category: 'anpr_camera', district: 'noida', severity: 'high',
+    description: 'ANPR cameras on Mahamaya Flyover. Automatic number plate reading for registration, insurance and fitness verification.',
+    violations: ['Unregistered', 'No Insurance', 'Fitness Expired'],
+    activeHours: '24/7', source: 'Noida Traffic Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'nda-004', name: 'DND Flyway - Speed Enforcement', lat: 28.5700, lng: 77.3100,
+    category: 'speed_camera', district: 'noida', severity: 'high',
+    description: 'Speed cameras on Delhi-Noida Direct Flyway. 60 km/h speed limit. ANPR cameras for toll and violation detection.',
+    violations: ['Speed', 'No FASTag'],
+    activeHours: '24/7', source: 'DND Authority', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'nda-005', name: 'Film City Road - Police Checkpoint', lat: 28.5100, lng: 77.3600,
+    category: 'police_checkpoint', district: 'noida', severity: 'medium',
+    description: 'Regular police checking near Film City and Sector 16A. Helmet and document checking drives, especially weekends.',
+    violations: ['Helmet', 'Documents', 'Drunk Driving'],
+    activeHours: 'Evening patrols', source: 'Noida Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'nda-006', name: 'Yamuna Expressway - Speed Camera Network', lat: 28.3600, lng: 77.4700,
+    category: 'speed_camera', district: 'noida', severity: 'high',
+    description: 'Extensive speed camera network on 165km Yamuna Expressway (Noida to Agra). Average speed detection system. Speed limit 100 km/h. Rs 2000-4000 fine.',
+    violations: ['Speed', 'Lane Discipline', 'No FASTag', 'Wrong Side'],
+    activeHours: '24/7', source: 'Yamuna Expressway Authority', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'nda-007', name: 'Sector 37 - ITMS Camera', lat: 28.5600, lng: 77.3400,
+    category: 'itms_camera', district: 'noida', severity: 'medium',
+    description: 'ITMS cameras at Sector 37 crossing. Part of Noida smart city surveillance network. Auto-challans for traffic violations.',
+    violations: ['Red Light', 'Helmet', 'Wrong Side'],
+    activeHours: '24/7', source: 'Smart City Noida', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // AGRA - Taj City - ITMS & Highway Enforcement
+  // ============================================================
+  {
+    id: 'agr-001', name: 'Agra-Lucknow Expressway - Speed Camera', lat: 27.1800, lng: 78.0200,
+    category: 'speed_camera', district: 'agra', severity: 'high',
+    description: 'Speed cameras on 302km Agra-Lucknow Expressway. Average speed detection. Speed limit 100 km/h (cars), 80 km/h (commercial). Heavy fines.',
+    violations: ['Speed', 'Lane Discipline', 'No FASTag'],
+    activeHours: '24/7', source: 'UPEIDA', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'agr-002', name: 'Taj Mahal Area - Restricted Zone Checkpoint', lat: 27.1751, lng: 78.0421,
+    category: 'police_checkpoint', district: 'agra', severity: 'high',
+    description: 'Heavy traffic police enforcement in Taj Mahal restricted zone. No diesel vehicles, parking violations, unauthorized entry. Tourism police presence.',
+    violations: ['No Entry', 'Parking', 'Diesel Ban Zone', 'Documents'],
+    activeHours: 'Sunrise to Sunset', source: 'Agra Traffic Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'agr-003', name: 'Sikandra Crossing - Red Light Camera', lat: 27.2185, lng: 78.0532,
+    category: 'red_light_camera', district: 'agra', severity: 'medium',
+    description: 'Red light violation cameras near Akbar Tomb, Sikandra. Auto e-challans for signal jumping and wrong-side driving.',
+    violations: ['Red Light', 'Wrong Side', 'Helmet'],
+    activeHours: '24/7', source: 'Traffic Police Agra', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'agr-004', name: 'NH-19 Agra Bypass - Speed Camera', lat: 27.1400, lng: 77.9700,
+    category: 'speed_camera', district: 'agra', severity: 'high',
+    description: 'Speed cameras on NH-19 (old NH-2) Agra bypass. NHAI-installed speed enforcement. Known for heavy truck overloading checks too.',
+    violations: ['Speed', 'Overloading', 'No FASTag'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'agr-005', name: 'Yamuna Expressway Agra End - Toll Camera', lat: 27.1900, lng: 78.0100,
+    category: 'anpr_camera', district: 'agra', severity: 'high',
+    description: 'ANPR cameras at Yamuna Expressway Agra toll plaza. FASTag monitoring, vehicle registration check, speed detection before exit.',
+    violations: ['Speed', 'No FASTag', 'Documents'],
+    activeHours: '24/7', source: 'YEIDA', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // KANPUR - Industrial City - Heavy Enforcement
+  // ============================================================
+  {
+    id: 'knp-001', name: 'Phool Bagh - ITMS Camera', lat: 26.4604, lng: 80.3350,
+    category: 'itms_camera', district: 'kanpur', severity: 'high',
+    description: 'Major ITMS-monitored intersection in central Kanpur. AI cameras for helmet, red light and wrong-side detection. Part of Kanpur Smart City.',
+    violations: ['Helmet', 'Red Light', 'Wrong Side', 'Triple Riding'],
+    activeHours: '24/7', source: 'Smart City Kanpur', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'knp-002', name: 'Mall Road - Police Checkpoint', lat: 26.4499, lng: 80.3488,
+    category: 'police_checkpoint', district: 'kanpur', severity: 'high',
+    description: 'Traffic police checking zone on Mall Road. Frequent document checking, helmet drives. ADG-ordered city-wide enforcement campaigns.',
+    violations: ['Helmet', 'Documents', 'Tinted Glass', 'Parking'],
+    activeHours: '9AM-9PM', source: 'Kanpur Traffic Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'knp-003', name: 'GT Road Kanpur - Speed Camera', lat: 26.4350, lng: 80.2800,
+    category: 'speed_camera', district: 'kanpur', severity: 'high',
+    description: 'Speed cameras on GT Road (NH-19) near Kanpur. NHAI speed enforcement zone. Known for heavy commercial vehicle checking.',
+    violations: ['Speed', 'Overloading', 'Documents'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'knp-004', name: 'Kalyanpur - Police Challan Zone', lat: 26.4800, lng: 80.2900,
+    category: 'police_checkpoint', district: 'kanpur', severity: 'medium',
+    description: 'Regular traffic police checking at Kalyanpur area crossings. Part of city-wide helmet and document checking campaign.',
+    violations: ['Helmet', 'Documents', 'Triple Riding', 'Modified Vehicle'],
+    activeHours: 'Daytime', source: 'Kanpur Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // GHAZIABAD - NCR Heavy Enforcement
+  // ============================================================
+  {
+    id: 'gzb-001', name: 'NH-24 Ghaziabad - Speed Camera', lat: 28.6600, lng: 77.4900,
+    category: 'speed_camera', district: 'ghaziabad', severity: 'high',
+    description: 'Multiple speed cameras on NH-24 (Delhi-Hapur highway) through Ghaziabad. NHAI enforcement. Speed limit 60-80 km/h in city area.',
+    violations: ['Speed', 'Lane Discipline', 'No FASTag'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'gzb-002', name: 'Raj Nagar Extension - Red Light Camera', lat: 28.6900, lng: 77.4300,
+    category: 'red_light_camera', district: 'ghaziabad', severity: 'medium',
+    description: 'Red light violation detection cameras at Raj Nagar Extension crossings. Part of Ghaziabad smart city camera network.',
+    violations: ['Red Light', 'Wrong Side', 'Helmet'],
+    activeHours: '24/7', source: 'Smart City Ghaziabad', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'gzb-003', name: 'Hindon Air Force Flyover - ANPR', lat: 28.6700, lng: 77.3700,
+    category: 'anpr_camera', district: 'ghaziabad', severity: 'high',
+    description: 'ANPR cameras near Hindon flyover. Number plate scanning for registration/insurance/fitness checks. Known challan hotspot.',
+    violations: ['Unregistered', 'No Insurance', 'Fitness Expired', 'Speed'],
+    activeHours: '24/7', source: 'Ghaziabad Traffic', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'gzb-004', name: 'Mohan Nagar - Police Checkpoint', lat: 28.6800, lng: 77.4500,
+    category: 'police_checkpoint', district: 'ghaziabad', severity: 'high',
+    description: 'Major traffic police checkpoint at Mohan Nagar crossing. DCP-ordered enforcement point. 500+ challans per day during drives.',
+    violations: ['Helmet', 'Documents', 'Drunk Driving', 'Triple Riding'],
+    activeHours: '8AM-11PM', source: 'Ghaziabad Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // PRAYAGRAJ (Allahabad) - Sangam City
+  // ============================================================
+  {
+    id: 'pyg-001', name: 'Civil Lines - ITMS Camera', lat: 25.4320, lng: 81.8460,
+    category: 'itms_camera', district: 'prayagraj', severity: 'high',
+    description: 'ITMS cameras at Civil Lines area crossings. Smart City Prayagraj camera network. Auto e-challans for violations.',
+    violations: ['Helmet', 'Red Light', 'Wrong Side', 'Triple Riding'],
+    activeHours: '24/7', source: 'Smart City Prayagraj', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'pyg-002', name: 'Sangam Area - Police Checkpoint', lat: 25.4273, lng: 81.8858,
+    category: 'police_checkpoint', district: 'prayagraj', severity: 'high',
+    description: 'Heavy police enforcement near Sangam (Triveni Sangam). Special drives during Magh Mela and Kumbh. Document and parking checks.',
+    violations: ['Parking', 'Documents', 'No Entry', 'Overloading'],
+    activeHours: '6AM-10PM', source: 'Prayagraj Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'pyg-003', name: 'Prayagraj-Varanasi Highway - Speed Camera', lat: 25.4100, lng: 81.9200,
+    category: 'speed_camera', district: 'prayagraj', severity: 'high',
+    description: 'Speed cameras on NH-19 Prayagraj-Varanasi section. NHAI speed enforcement. Known for highway patrol interceptor vehicles.',
+    violations: ['Speed', 'Overloading', 'No FASTag'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'pyg-004', name: 'Zero Road - Helmet Checking Zone', lat: 25.4480, lng: 81.8400,
+    category: 'police_checkpoint', district: 'prayagraj', severity: 'medium',
+    description: 'Regular helmet and document checking drives on Zero Road. Known challan spot. ADG Zone ordered enhanced enforcement.',
+    violations: ['Helmet', 'Documents', 'Triple Riding'],
+    activeHours: '9AM-7PM', source: 'Traffic Police Prayagraj', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // MEERUT - Major Western UP City
+  // ============================================================
+  {
+    id: 'mrt-001', name: 'Delhi Road Meerut - Speed Camera', lat: 28.9700, lng: 77.6800,
+    category: 'speed_camera', district: 'meerut', severity: 'high',
+    description: 'Speed cameras on Delhi-Meerut Expressway section. NHAI speed enforcement. Speed limit 120 km/h (expressway), 60 km/h (city entry).',
+    violations: ['Speed', 'Lane Discipline', 'No FASTag'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'mrt-002', name: 'Begum Bridge - Police Checkpoint', lat: 28.9845, lng: 77.7064,
+    category: 'police_checkpoint', district: 'meerut', severity: 'high',
+    description: 'Traffic police checkpoint at Begum Bridge. Heavy enforcement for helmet, documents, modified vehicles. SP-ordered city-wide drives.',
+    violations: ['Helmet', 'Documents', 'Modified Vehicle', 'Tinted Glass'],
+    activeHours: '9AM-9PM', source: 'Meerut Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'mrt-003', name: 'Delhi-Meerut Expressway - ANPR Camera', lat: 28.8500, lng: 77.5000,
+    category: 'anpr_camera', district: 'meerut', severity: 'high',
+    description: 'ANPR cameras on 14-lane Delhi-Meerut Expressway. Automatic speed and number plate detection. Rs 2000-4000 overspeeding fine.',
+    violations: ['Speed', 'No FASTag', 'Lane Discipline'],
+    activeHours: '24/7', source: 'NHAI Expressway', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // GORAKHPUR - Eastern UP Hub
+  // ============================================================
+  {
+    id: 'grk-001', name: 'Golghar - ITMS Camera', lat: 26.7606, lng: 83.3732,
+    category: 'itms_camera', district: 'gorakhpur', severity: 'high',
+    description: 'ITMS cameras at Golghar crossing in central Gorakhpur. Part of Smart City camera network. Auto e-challans for traffic violations.',
+    violations: ['Helmet', 'Red Light', 'Wrong Side', 'Triple Riding'],
+    activeHours: '24/7', source: 'Smart City Gorakhpur', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'grk-002', name: 'Gorakhpur Railway Station - Police Checkpoint', lat: 26.7550, lng: 83.3700,
+    category: 'police_checkpoint', district: 'gorakhpur', severity: 'high',
+    description: 'Heavy traffic enforcement near Gorakhpur railway station (longest platform in world). Parking, helmet, document checks.',
+    violations: ['Parking', 'Helmet', 'Documents', 'Triple Riding'],
+    activeHours: '8AM-10PM', source: 'Gorakhpur Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'grk-003', name: 'Rapti Nagar - Speed Camera Zone', lat: 26.7700, lng: 83.4000,
+    category: 'speed_camera', district: 'gorakhpur', severity: 'medium',
+    description: 'Speed enforcement zone on Rapti Nagar bypass road. Known for overspeeding challans especially on wider roads.',
+    violations: ['Speed', 'Lane Discipline'],
+    activeHours: '24/7', source: 'Traffic Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // AYODHYA - New Development & Heavy Security
+  // ============================================================
+  {
+    id: 'ayd-001', name: 'Ram Mandir Area - Security Checkpoint', lat: 26.7956, lng: 82.1945,
+    category: 'police_checkpoint', district: 'ayodhya', severity: 'high',
+    description: 'Multi-layer security checkpoints near Ram Mandir. Vehicle checking, ANPR cameras, barricades. Restricted vehicle zones. Heavy enforcement.',
+    violations: ['No Entry', 'Parking', 'Documents', 'Diesel Vehicle Ban'],
+    activeHours: '24/7', source: 'Ayodhya Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'ayd-002', name: 'Ayodhya-Lucknow Highway - Speed Camera', lat: 26.8000, lng: 82.1500,
+    category: 'speed_camera', district: 'ayodhya', severity: 'high',
+    description: 'Speed cameras on newly widened Ayodhya-Lucknow highway. NHAI enforcement. 100 km/h speed limit on 4-lane sections.',
+    violations: ['Speed', 'Overloading', 'No FASTag'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'ayd-003', name: 'Naya Ghat - ITMS Camera', lat: 26.8010, lng: 82.2000,
+    category: 'itms_camera', district: 'ayodhya', severity: 'medium',
+    description: 'ITMS cameras near Naya Ghat area. Part of new Ayodhya smart city surveillance. Pilgrim route monitoring.',
+    violations: ['Helmet', 'Wrong Side', 'Red Light', 'No Entry'],
+    activeHours: '24/7', source: 'Smart City Ayodhya', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // BAREILLY - Rohilkhand Region
+  // ============================================================
+  {
+    id: 'brl-001', name: 'CB Ganj - Police Checkpoint', lat: 28.3670, lng: 79.4304,
+    category: 'police_checkpoint', district: 'bareilly', severity: 'high',
+    description: 'Traffic police checkpoint at CB Ganj area. Major challan drive location. SP-ordered citywide helmet and document enforcement.',
+    violations: ['Helmet', 'Documents', 'Triple Riding', 'Tinted Glass'],
+    activeHours: '9AM-8PM', source: 'Bareilly Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'brl-002', name: 'NH-24 Bareilly Bypass - Speed Camera', lat: 28.3500, lng: 79.3800,
+    category: 'speed_camera', district: 'bareilly', severity: 'high',
+    description: 'Speed cameras on NH-24 bypass around Bareilly. NHAI enforcement. Known for trucking enforcement and overloading checks.',
+    violations: ['Speed', 'Overloading', 'No FASTag'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // ALIGARH - Lock City
+  // ============================================================
+  {
+    id: 'alg-001', name: 'GT Road Aligarh - Speed Camera', lat: 27.8974, lng: 78.0880,
+    category: 'speed_camera', district: 'aligarh', severity: 'high',
+    description: 'Speed cameras on GT Road (NH-91) through Aligarh. NHAI enforcement. Speed limit 60 km/h in urban section.',
+    violations: ['Speed', 'Overloading', 'No FASTag'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'alg-002', name: 'Ramghat Road - Police Checkpoint', lat: 27.8800, lng: 78.0700,
+    category: 'police_checkpoint', district: 'aligarh', severity: 'medium',
+    description: 'Traffic police checking zone at Ramghat Road. Regular helmet and document checking drives.',
+    violations: ['Helmet', 'Documents', 'Triple Riding'],
+    activeHours: 'Daytime', source: 'Aligarh Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // MORADABAD - Brass City
+  // ============================================================
+  {
+    id: 'mbd-001', name: 'NH-24 Moradabad - Speed Camera', lat: 28.8386, lng: 78.7733,
+    category: 'speed_camera', district: 'moradabad', severity: 'high',
+    description: 'Speed cameras on NH-24 through Moradabad. Known for heavy goods vehicle enforcement and overloading checks.',
+    violations: ['Speed', 'Overloading', 'Documents'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'mbd-002', name: 'Chowk Tiraha - Police Checkpoint', lat: 28.8400, lng: 78.7800,
+    category: 'police_checkpoint', district: 'moradabad', severity: 'medium',
+    description: 'Traffic police enforcement at Chowk Tiraha. Regular checking drives for helmet and documents.',
+    violations: ['Helmet', 'Documents', 'Modified Vehicle'],
+    activeHours: 'Daytime', source: 'Moradabad Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // SAHARANPUR
+  // ============================================================
+  {
+    id: 'shp-001', name: 'Court Road - Police Checkpoint', lat: 29.9680, lng: 77.5460,
+    category: 'police_checkpoint', district: 'saharanpur', severity: 'high',
+    description: 'Traffic police checkpoint near District Court. Major enforcement point. SP-ordered drives.',
+    violations: ['Helmet', 'Documents', 'Tinted Glass', 'Modified Vehicle'],
+    activeHours: '9AM-7PM', source: 'Saharanpur Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // MATHURA - Holy City
+  // ============================================================
+  {
+    id: 'mth-001', name: 'NH-19 Mathura - Speed Camera', lat: 27.4924, lng: 77.6737,
+    category: 'speed_camera', district: 'mathura', severity: 'high',
+    description: 'Speed cameras on NH-19 (Delhi-Agra highway) through Mathura section. NHAI enforcement. Speed limit strictly enforced.',
+    violations: ['Speed', 'Overloading', 'No FASTag'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'mth-002', name: 'Vrindavan Road - Police Checkpoint', lat: 27.4950, lng: 77.6900,
+    category: 'police_checkpoint', district: 'mathura', severity: 'medium',
+    description: 'Traffic enforcement on road to Vrindavan. Special checking during festivals. Document and parking violation enforcement.',
+    violations: ['Helmet', 'Documents', 'Parking', 'No Entry'],
+    activeHours: 'Daytime & festivals', source: 'Mathura Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // JHANSI - Bundelkhand
+  // ============================================================
+  {
+    id: 'jhs-001', name: 'Sipri Bazaar - Police Checkpoint', lat: 25.4484, lng: 78.5685,
+    category: 'police_checkpoint', district: 'jhansi', severity: 'medium',
+    description: 'Traffic police enforcement near Sipri Bazaar area. Regular helmet and document checking.',
+    violations: ['Helmet', 'Documents', 'Triple Riding'],
+    activeHours: 'Daytime', source: 'Jhansi Police', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'jhs-002', name: 'Jhansi-Kanpur Highway - Speed Camera', lat: 25.4600, lng: 78.6000,
+    category: 'speed_camera', district: 'jhansi', severity: 'high',
+    description: 'Speed enforcement on Jhansi-Kanpur highway. NHAI speed cameras. Known for commercial vehicle enforcement.',
+    violations: ['Speed', 'Overloading', 'No FASTag'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // MUZAFFARNAGAR
+  // ============================================================
+  {
+    id: 'mzn-001', name: 'NH-58 Muzaffarnagar - Speed Camera', lat: 29.4727, lng: 77.7085,
+    category: 'speed_camera', district: 'muzaffarnagar', severity: 'high',
+    description: 'Speed cameras on NH-58 (Delhi-Dehradun highway) through Muzaffarnagar. NHAI enforcement. Heavy truck corridor.',
+    violations: ['Speed', 'Overloading', 'No FASTag'],
+    activeHours: '24/7', source: 'NHAI', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // SULTANPUR
+  // ============================================================
+  {
+    id: 'slp-001', name: 'Sultanpur City - Police Checkpoint', lat: 26.2648, lng: 82.0727,
+    category: 'police_checkpoint', district: 'sultanpur', severity: 'medium',
+    description: 'Traffic police enforcement in Sultanpur city. Regular helmet and document checking. Part of Varanasi Zone enforcement drives.',
+    violations: ['Helmet', 'Documents', 'Triple Riding'],
+    activeHours: 'Daytime', source: 'Sultanpur Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // AZAMGARH
+  // ============================================================
+  {
+    id: 'azm-001', name: 'Azamgarh City - Police Checkpoint', lat: 26.0735, lng: 83.1854,
+    category: 'police_checkpoint', district: 'azamgarh', severity: 'medium',
+    description: 'Traffic police enforcement at key Azamgarh city crossings. Part of Varanasi Zone coordinated checking drives.',
+    violations: ['Helmet', 'Documents', 'Triple Riding', 'Speed'],
+    activeHours: 'Daytime', source: 'Azamgarh Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // BALLIA
+  // ============================================================
+  {
+    id: 'bla-001', name: 'NH-19 Ballia - Speed Enforcement', lat: 25.7603, lng: 84.1489,
+    category: 'speed_camera', district: 'ballia', severity: 'medium',
+    description: 'Speed enforcement on NH-19 near Ballia. Highway patrol and speed gun enforcement.',
+    violations: ['Speed', 'Overloading', 'Documents'],
+    activeHours: 'Random', source: 'Highway Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // DEORIA
+  // ============================================================
+  {
+    id: 'deo-001', name: 'Deoria City - Police Checkpoint', lat: 26.5024, lng: 83.7791,
+    category: 'police_checkpoint', district: 'deoria', severity: 'medium',
+    description: 'Traffic enforcement checkpoint in Deoria. Regular drives during festive seasons and Varanasi Zone coordination.',
+    violations: ['Helmet', 'Documents', 'Triple Riding'],
+    activeHours: 'Daytime', source: 'Deoria Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // PRATAPGARH
+  // ============================================================
+  {
+    id: 'ptg-001', name: 'Pratapgarh City - Police Checkpoint', lat: 25.8972, lng: 81.9403,
+    category: 'police_checkpoint', district: 'pratapgarh', severity: 'medium',
+    description: 'Traffic enforcement at main road junctions. Part of Prayagraj Zone enforcement campaigns.',
+    violations: ['Helmet', 'Documents', 'Triple Riding'],
+    activeHours: 'Daytime', source: 'Pratapgarh Police', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // MAJOR EXPRESSWAY CAMERAS (Statewide)
+  // ============================================================
+  {
+    id: 'exp-001', name: 'Purvanchal Expressway - Speed Camera (Lucknow End)', lat: 26.8200, lng: 81.1000,
+    category: 'speed_camera', district: 'lucknow', severity: 'high',
+    description: '341km Purvanchal Expressway speed camera network. Average speed detection system between toll plazas. Speed limit 120 km/h (cars). Rs 2000-4000 fine.',
+    violations: ['Speed', 'Lane Discipline', 'No FASTag', 'Wrong Side'],
+    activeHours: '24/7', source: 'UPEIDA / Purvanchal Expressway', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'exp-002', name: 'Purvanchal Expressway - Speed Camera (Azamgarh Section)', lat: 26.1000, lng: 83.0000,
+    category: 'speed_camera', district: 'azamgarh', severity: 'high',
+    description: 'Speed cameras on Purvanchal Expressway Azamgarh section. Average speed detection. Known for heavy fines.',
+    violations: ['Speed', 'Lane Discipline', 'No FASTag'],
+    activeHours: '24/7', source: 'UPEIDA', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'exp-003', name: 'Purvanchal Expressway - Speed Camera (Ghazipur End)', lat: 25.5900, lng: 83.5500,
+    category: 'speed_camera', district: 'ghazipur', severity: 'high',
+    description: 'Speed cameras at Purvanchal Expressway Ghazipur terminus. Speed enforcement before exit. FASTag monitoring.',
+    violations: ['Speed', 'No FASTag', 'Lane Discipline'],
+    activeHours: '24/7', source: 'UPEIDA', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'exp-004', name: 'Bundelkhand Expressway - Speed Camera', lat: 26.0000, lng: 79.5000,
+    category: 'speed_camera', district: 'etawah', severity: 'high',
+    description: '296km Bundelkhand Expressway speed camera network. Connects Chitrakoot to Agra-Lucknow Expressway. Speed limit 120 km/h.',
+    violations: ['Speed', 'Lane Discipline', 'No FASTag'],
+    activeHours: '24/7', source: 'UPEIDA', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'exp-005', name: 'Gorakhpur Link Expressway - Speed Camera', lat: 26.5000, lng: 83.0000,
+    category: 'speed_camera', district: 'gorakhpur', severity: 'high',
+    description: '91km Gorakhpur Link Expressway connecting Gorakhpur to Purvanchal Expressway. Speed cameras along the route.',
+    violations: ['Speed', 'Lane Discipline', 'No FASTag'],
+    activeHours: '24/7', source: 'UPEIDA', verified: true, lastUpdated: '2026-12'
   }
 ];
