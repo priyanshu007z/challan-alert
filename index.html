@@ -1352,6 +1352,9 @@
         <div class="source-chip active" data-source="ai" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;background:rgba(66,133,244,0.15);border:1px solid rgba(66,133,244,0.4);cursor:pointer;font-size:12px;color:#4285f4;transition:all .2s">
           <i class="fa-solid fa-robot"></i> AI Agent <span class="source-count" id="aiCount">0</span>
         </div>
+        <div class="source-chip" data-source="favorites" id="favoritesChip" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;background:rgba(249,168,37,0.15);border:1px solid rgba(249,168,37,0.4);cursor:pointer;font-size:12px;color:#f9a825;transition:all .2s">
+          <i class="fa-solid fa-star"></i> Favorites <span class="source-count" id="favCount">0</span>
+        </div>
       </div>
     </div>
 
@@ -1430,6 +1433,9 @@
     <div class="disclaimer">
       <strong>Disclaimer:</strong> Spot locations are approximate and based on news reports, official sources, and community contributions. Always follow traffic rules. Data may not reflect real-time enforcement positions. Last updated: Dec 2026.
     </div>
+
+    <!-- Back to Top -->
+    <button id="btnBackToTop" style="position:sticky;bottom:12px;width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text-muted);font-size:12px;cursor:pointer;display:none" onclick="document.getElementById('sidebar').scrollTop=0"><i class="fa-solid fa-arrow-up"></i> Back to Top</button>
   </aside>
 
   <!-- Map -->

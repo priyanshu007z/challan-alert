@@ -38,7 +38,8 @@
     audioContext: null,
     heatLayer: null,
     routeLine: null,
-    activeSeverity: 'all'
+    activeSeverity: 'all',
+    favorites: new Set(JSON.parse(localStorage.getItem('favoriteSpots') || '[]'))
   };
 
   function isAiSpot(spot) {
@@ -239,13 +240,15 @@
     var googleMapsNavUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + spot.lat + ',' + spot.lng;
     var googleMapsViewUrl = 'https://www.google.com/maps?q=' + spot.lat + ',' + spot.lng;
 
+    var isFav = state.favorites.has(spot.id);
     return '<div class="popup-inner">' +
       '<div class="popup-header">' +
         '<div class="popup-icon" style="background:' + cat.color + '"><i class="fa-solid ' + cat.icon + '"></i></div>' +
-        '<div>' +
+        '<div style="flex:1">' +
           '<div class="popup-title">' + spot.name + '</div>' +
           '<div class="popup-category">' + cat.label + '</div>' +
         '</div>' +
+        '<button onclick="window.challanApp.toggleFavorite(\'' + spot.id + '\')" style="background:none;border:none;cursor:pointer;font-size:18px;color:' + (isFav ? '#f9a825' : 'var(--text-muted)') + '" title="' + (isFav ? 'Remove from favorites' : 'Add to favorites') + '"><i class="fa-' + (isFav ? 'solid' : 'regular') + ' fa-star"></i></button>' +
       '</div>' +
       '<div class="popup-desc">' + spot.description + '</div>' +
       '<div class="popup-tags">' + violationTags + '</div>' +
@@ -311,8 +314,9 @@
       var spotSource = isAiSpot(spot) ? 'ai' : 'manual';
       var sourceMatch = state.activeSources.has(spotSource);
       var severityMatch = state.activeSeverity === 'all' || spot.severity === state.activeSeverity;
+      var favMatch = !state.showFavoritesOnly || state.favorites.has(spot.id);
 
-      if (categoryMatch && districtMatch && verifiedMatch && sourceMatch && severityMatch) {
+      if (categoryMatch && districtMatch && verifiedMatch && sourceMatch && severityMatch && favMatch) {
         state.markerCluster.addLayer(marker);
         state.filteredSpots.push(spot);
       }
@@ -402,6 +406,13 @@
     document.querySelectorAll('.source-chip').forEach(function(chip) {
       chip.addEventListener('click', function() {
         var source = this.dataset.source;
+        if (source === 'favorites') {
+          state.showFavoritesOnly = !state.showFavoritesOnly;
+          this.classList.toggle('active');
+          this.style.opacity = state.showFavoritesOnly ? '1' : '0.4';
+          filterAndShowMarkers();
+          return;
+        }
         this.classList.toggle('active');
         if (this.classList.contains('active')) {
           state.activeSources.add(source);
@@ -427,8 +438,10 @@
     });
     var mc = document.getElementById('manualCount');
     var ac = document.getElementById('aiCount');
+    var fc = document.getElementById('favCount');
     if (mc) mc.textContent = manualCount;
     if (ac) ac.textContent = aiCount;
+    if (fc) fc.textContent = state.favorites.size;
 
     // AI Stats section
     var statsSection = document.getElementById('aiStatsSection');
@@ -630,11 +643,12 @@
       var severityClass = 'badge-' + spot.severity;
       var distText = spot._distance ? formatDistance(spot._distance) : '';
 
+      var isFav = state.favorites.has(spot.id);
       html += '<div class="spot-card" data-id="' + spot.id + '">' +
         '<div class="spot-card-header">' +
           '<div class="spot-card-icon" style="background:' + cat.color + '"><i class="fa-solid ' + cat.icon + '"></i></div>' +
           '<div style="flex:1">' +
-            '<div class="spot-card-title">' + spot.name + '</div>' +
+            '<div class="spot-card-title">' + spot.name + (isFav ? ' <i class="fa-solid fa-star" style="color:#f9a825;font-size:10px"></i>' : '') + '</div>' +
             '<div class="spot-card-meta">' +
               '<span class="spot-card-badge ' + severityClass + '">' + spot.severity + '</span>' +
               (isAiSpot(spot) ? '<span style="color:#4285f4;font-size:9px"><i class="fa-solid fa-robot"></i></span>' : '') +
@@ -1587,8 +1601,12 @@
         return;
       }
 
+      var speedVal = state.speed || 0;
+      var speedWarning = '';
+      if (speedVal > 80) speedWarning = ' style="color:#f44336;font-weight:900"';
+      else if (speedVal > 50) speedWarning = ' style="color:#ff9800;font-weight:700"';
       document.getElementById('driveModeStatus').innerHTML = '<i class="fa-solid fa-satellite-dish"></i> MONITORING';
-      document.getElementById('driveModeSpeed').textContent = state.speed || 0;
+      document.getElementById('driveModeSpeed').innerHTML = '<span' + speedWarning + '>' + speedVal + '</span>';
 
       var nearest = null;
       var nearestDist = Infinity;
@@ -1761,6 +1779,15 @@
     loadComments: function(spotId) {
       var container = document.getElementById('comments-' + spotId);
       if (container) container.innerHTML = getCommentsHtml(spotId);
+    },
+    toggleFavorite: function(spotId) {
+      if (state.favorites.has(spotId)) {
+        state.favorites.delete(spotId);
+      } else {
+        state.favorites.add(spotId);
+      }
+      localStorage.setItem('favoriteSpots', JSON.stringify(Array.from(state.favorites)));
+      filterAndShowMarkers();
     }
   };
 
@@ -1946,6 +1973,15 @@
           setTimeout(function() { shareAppBtn.innerHTML = '<i class="fa-solid fa-share-from-square"></i> Share This App'; }, 2000);
         });
       }
+    });
+  }
+
+  // Back to top button
+  var sidebar = document.getElementById('sidebar');
+  var backBtn = document.getElementById('btnBackToTop');
+  if (sidebar && backBtn) {
+    sidebar.addEventListener('scroll', function() {
+      backBtn.style.display = sidebar.scrollTop > 300 ? '' : 'none';
     });
   }
 
