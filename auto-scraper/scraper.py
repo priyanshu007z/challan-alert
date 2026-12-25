@@ -35,7 +35,7 @@ from collections import Counter
 import requests
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
-from github import Github, GithubException
+from github import Github, GithubException, Auth
 
 load_dotenv()
 
@@ -525,8 +525,16 @@ def search_ddg(query, n=8):
     results = []
     try:
         r = _session().get(f'https://html.duckduckgo.com/html/?q={quote_plus(query)}', timeout=15)
+        if r.status_code == 429 or r.status_code == 403:
+            log.warning('DDG rate-limited, backing off')
+            time.sleep(10)
+            return results
         r.raise_for_status()
         soup = BeautifulSoup(r.text, 'lxml')
+        if 'blocked' in r.text.lower()[:500] or 'captcha' in r.text.lower()[:500]:
+            log.warning('DDG CAPTCHA detected, backing off')
+            time.sleep(10)
+            return results
         for el in soup.select('.result__body')[:n]:
             a = el.select_one('.result__title a')
             sn = el.select_one('.result__snippet')
@@ -564,7 +572,10 @@ def search_gnews(query, n=8):
 def search_bing(query, n=8):
     results = []
     try:
-        r = _session().get(f'https://www.bing.com/search?q={quote_plus(query)}&count={n}', timeout=15)
+        r = _session().get(f'https://www.bing.com/search?q={quote_plus(query)}&count={n}', timeout=10)
+        if r.status_code in (429, 403):
+            log.warning('Bing rate-limited')
+            return results
         r.raise_for_status()
         soup = BeautifulSoup(r.text, 'lxml')
         for li in soup.select('#b_results > li.b_algo')[:n]:
@@ -586,7 +597,7 @@ def multi_search(query):
             all_r.extend(fn(query))
         except Exception:
             pass
-        time.sleep(random.uniform(1, 3))
+        time.sleep(random.uniform(0.5, 1.5))
     return _dedup(all_r)
 
 
@@ -615,13 +626,13 @@ def scrape_article(url):
     if any(d in domain for d in SKIP_DOMAINS):
         return ''
     try:
-        r = _session().get(url, timeout=15)
+        r = _session().get(url, timeout=8)
         r.raise_for_status()
         soup = BeautifulSoup(r.text, 'lxml')
         for tag in soup(['script', 'style', 'nav', 'footer', 'header', 'aside', 'form']):
             tag.decompose()
         body = soup.find('article') or soup.find('main') or soup.find('body')
-        return body.get_text(separator=' ', strip=True)[:8000] if body else ''
+        return body.get_text(separator=' ', strip=True)[:5000] if body else ''
     except Exception:
         return ''
 
@@ -631,23 +642,8 @@ def scrape_article(url):
 # ============================================================
 
 def _ddg_search(query, n=10):
-    """Core DDG HTML search — used by everything."""
-    results = []
-    try:
-        r = _session().get(f'https://html.duckduckgo.com/html/?q={quote_plus(query)}', timeout=15)
-        soup = BeautifulSoup(r.text, 'lxml')
-        for el in soup.select('.result__body')[:n]:
-            a = el.select_one('.result__title a')
-            sn = el.select_one('.result__snippet')
-            if a:
-                href = a.get('href', '')
-                if '//duckduckgo.com/l/?' in href:
-                    href = parse_qs(urlparse(href).query).get('uddg', [href])[0]
-                results.append({'title': a.get_text(strip=True), 'url': href,
-                                'snippet': sn.get_text(strip=True) if sn else '', 'engine': 'ddg'})
-    except Exception:
-        pass
-    return results
+    """Core DDG HTML search — delegates to search_ddg."""
+    return search_ddg(query, n)
 
 
 def unlimited_search(area, state=''):
@@ -659,28 +655,21 @@ def unlimited_search(area, state=''):
     """
     all_results = []
 
-    # Phase 1: Core queries via all engines (3 queries × 3 engines = 9 calls)
+    # Phase 1: Core queries via all engines (2 queries × 3 engines = 6 calls)
     core_queries = [
         f'"{area}" traffic challan camera speed police checking location',
-        f'"{area}" ITMS ANPR speed camera e-challan hidden camera',
-        f'"{area}" traffic police nakabandi checkpoint spot fined',
+        f'"{area}" ITMS ANPR speed camera e-challan hidden camera checkpoint',
     ]
     for q in core_queries:
         all_results.extend(multi_search(q))
-        time.sleep(random.uniform(1, 2))
+        time.sleep(random.uniform(0.5, 1.5))
 
-    # Phase 2: Supplementary DDG-only queries (4 calls)
-    extra_queries = [
-        f'"{area}" "got challaned" OR "speed camera" OR "hidden camera" location',
-        f'"{area}" challan kahan lagta hai police checking',
-        f'"{area}" smart city ITMS camera installation ANPR',
-        f'"{area}" highway "speed limit" camera fine radar',
-    ]
-    for q in extra_queries:
-        r = _ddg_search(q)
-        if r:
-            all_results.extend(r)
-        time.sleep(random.uniform(1, 2))
+    # Phase 2: Supplementary DDG-only (1 call)
+    extra_q = f'"{area}" "got challaned" OR nakabandi OR "speed camera" OR "hidden camera"'
+    r = _ddg_search(extra_q)
+    if r:
+        all_results.extend(r)
+    time.sleep(random.uniform(0.5, 1))
 
     log.info(f'    Total raw results from all sources: {len(all_results)}')
     return _dedup(all_results)
@@ -694,10 +683,11 @@ def geocode_city_center(city, state):
     """Get the center coordinates of a city for validation."""
     q = '%s, %s, India' % (city, state) if state else '%s, India' % city
     try:
-        r = requests.get(
+        s = _session()
+        s.headers['User-Agent'] = 'ChallanAlertAgent/2.0'
+        r = s.get(
             'https://nominatim.openstreetmap.org/search',
             params={'q': q, 'format': 'json', 'limit': 1, 'countrycodes': 'in'},
-            headers={'User-Agent': 'ChallanAlertAgent/2.0'},
             timeout=10,
         )
         r.raise_for_status()
@@ -721,10 +711,11 @@ def get_area_center(city, state):
 def geocode(place, city='', state=''):
     q = f'{place}, {city}, {state}, India' if city else f'{place}, India'
     try:
-        r = requests.get(
+        s = _session()
+        s.headers['User-Agent'] = 'ChallanAlertAgent/2.0'
+        r = s.get(
             'https://nominatim.openstreetmap.org/search',
             params={'q': q, 'format': 'json', 'limit': 1, 'countrycodes': 'in'},
-            headers={'User-Agent': 'ChallanAlertAgent/2.0'},
             timeout=10,
         )
         r.raise_for_status()
@@ -767,7 +758,7 @@ def haversine(lat1, lng1, lat2, lng2):
 
 def gh_read_spots():
     try:
-        g = Github(GITHUB_TOKEN)
+        g = Github(auth=Auth.Token(GITHUB_TOKEN))
         repo = g.get_repo(GITHUB_REPO)
         fc = repo.get_contents(DATA_JS_PATH, ref=GITHUB_BRANCH)
         content = fc.decoded_content.decode('utf-8')
@@ -839,7 +830,7 @@ def gh_push(new_spots, content, sha):
     comment = f"\n  // ===== AI Agent auto-discovered ({ts}) =====\n"
     new_content = content.replace('\n];', f',\n{comment}{js}\n];')
     try:
-        g = Github(GITHUB_TOKEN)
+        g = Github(auth=Auth.Token(GITHUB_TOKEN))
         repo = g.get_repo(GITHUB_REPO)
         cities = sorted(set(s['district'] for s in new_spots))[:5]
         msg = f'AI Agent: +{len(new_spots)} spots in {", ".join(cities)}'
@@ -878,13 +869,18 @@ def gh_push(new_spots, content, sha):
 # AREA SCHEDULER — decides what to search
 # ============================================================
 
-def pick_areas(memory, n=4):
+def pick_areas(memory, n=3):
     """Pick the best areas to search next. Self-expanding."""
     areas = []
 
-    # 1. First: areas from the exploration queue (discovered by the agent)
-    queued = memory.next_areas(n // 2)
-    areas.extend([(a, _guess_state(a)) for a in queued])
+    # 1. First: areas from the exploration queue — only if they match a valid district
+    queued = memory.next_areas(n * 2)
+    for a in queued:
+        if len(areas) >= n // 2:
+            break
+        district_id = a.lower().replace(' ', '_')
+        if district_id in VALID_DISTRICTS:
+            areas.append((a, _guess_state(a)))
 
     # 2. Then: rotate through cities that have a matching district configured
     all_cities = []
@@ -930,7 +926,7 @@ def _guess_state(city):
 # ============================================================
 
 def run_cycle(memory):
-    CYCLE_TIME_BUDGET = 20 * 60  # 20 min hard budget (Actions timeout is 25)
+    CYCLE_TIME_BUDGET = 18 * 60  # 18 min hard budget (Actions timeout is 25, leave margin)
     cycle_start = time.time()
 
     log.info('=' * 70)
@@ -964,7 +960,7 @@ def run_cycle(memory):
         log.info(f'  Total unique results: {len(results)}')
 
         visited_urls = set()
-        for r in results[:15]:  # cap results per area to save time
+        for r in results[:8]:  # cap to save time within budget
             if time.time() - cycle_start > CYCLE_TIME_BUDGET:
                 log.info(f'  Time budget hit mid-area, stopping.')
                 break
@@ -1037,7 +1033,7 @@ def run_cycle(memory):
                 memory.record_hit('', area, url, r.get('engine', ''))
                 log.info(f'  *** NEW: {spot["name"]} ({lat:.4f}, {lng:.4f}) [{cat}]')
 
-            time.sleep(random.uniform(0.5, 1.5))
+            time.sleep(random.uniform(0.3, 0.8))
 
         memory.mark_searched(area.lower())
 
@@ -1071,7 +1067,7 @@ def gh_sync_memory(mem):
     """Sync memory to/from GitHub so it persists between Actions runs."""
     mem_path = 'auto-scraper/memory.json'
     try:
-        g = Github(GITHUB_TOKEN)
+        g = Github(auth=Auth.Token(GITHUB_TOKEN))
         repo = g.get_repo(GITHUB_REPO)
         # Try to read existing memory from repo
         try:
@@ -1094,7 +1090,7 @@ def gh_push_memory(mem):
     """Push updated memory to GitHub."""
     mem_path = 'auto-scraper/memory.json'
     try:
-        g = Github(GITHUB_TOKEN)
+        g = Github(auth=Auth.Token(GITHUB_TOKEN))
         repo = g.get_repo(GITHUB_REPO)
         content = json.dumps(mem.data, indent=2, ensure_ascii=False)
         try:
