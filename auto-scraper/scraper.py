@@ -232,6 +232,21 @@ QUERY_TEMPLATES = [
     '{area} helmet checking drive',
     'e-challan camera location {area} {state}',
     '{area} road safety enforcement news',
+    # User reviews & experiences
+    '"{area}" got challaned fined traffic police',
+    '"{area}" traffic police hiding behind tree bush',
+    '"{area}" hidden camera caught me fine',
+    '"{area}" avoid challan route alternative',
+    '"{area}" speed trap experience review',
+    # Social media / forums
+    '"{area}" traffic police checkpoint location reddit',
+    '"{area}" challan camera spot team-bhp',
+    '"{area}" traffic camera review google maps',
+    # Regional language
+    '"{area}" challan kahan kahan lagta hai',
+    '"{area}" traffic police kahan check karte hain',
+    # Google Maps specific
+    '"{area}" road google maps traffic police review',
 ]
 
 
@@ -502,7 +517,7 @@ def search_bing(query, n=8):
 
 
 def multi_search(query):
-    """Search all engines, merge, deduplicate."""
+    """Search all basic engines, merge, deduplicate."""
     all_r = []
     for fn in [search_ddg, search_gnews, search_bing]:
         try:
@@ -510,9 +525,18 @@ def multi_search(query):
         except Exception:
             pass
         time.sleep(random.uniform(1, 3))
+    return _dedup(all_r)
+
+
+def deep_search(area, state=''):
+    """UNLIMITED deep search — entire web, no restrictions."""
+    return unlimited_search(area, state)
+
+
+def _dedup(results):
     seen = set()
     unique = []
-    for r in all_r:
+    for r in results:
         key = urlparse(r['url']).netloc + urlparse(r['url']).path
         if key and key not in seen:
             seen.add(key)
@@ -520,8 +544,8 @@ def multi_search(query):
     return unique
 
 
-SKIP_DOMAINS = {'youtube.com', 'twitter.com', 'facebook.com', 'instagram.com',
-                'tiktok.com', 'pinterest.com', 'linkedin.com', 'amazon.com'}
+SKIP_DOMAINS = {'tiktok.com', 'pinterest.com', 'linkedin.com', 'amazon.com',
+                'flipkart.com', 'snapdeal.com'}
 
 
 def scrape_article(url):
@@ -535,9 +559,115 @@ def scrape_article(url):
         for tag in soup(['script', 'style', 'nav', 'footer', 'header', 'aside', 'form']):
             tag.decompose()
         body = soup.find('article') or soup.find('main') or soup.find('body')
-        return body.get_text(separator=' ', strip=True)[:5000] if body else ''
+        return body.get_text(separator=' ', strip=True)[:8000] if body else ''
     except Exception:
         return ''
+
+
+# ============================================================
+# UNLIMITED SEARCH — entire internet, no domain restrictions
+# ============================================================
+
+def _ddg_search(query, n=10):
+    """Core DDG HTML search — used by everything."""
+    results = []
+    try:
+        r = _session().get(f'https://html.duckduckgo.com/html/?q={quote_plus(query)}', timeout=15)
+        soup = BeautifulSoup(r.text, 'lxml')
+        for el in soup.select('.result__body')[:n]:
+            a = el.select_one('.result__title a')
+            sn = el.select_one('.result__snippet')
+            if a:
+                href = a.get('href', '')
+                if '//duckduckgo.com/l/?' in href:
+                    href = parse_qs(urlparse(href).query).get('uddg', [href])[0]
+                results.append({'title': a.get_text(strip=True), 'url': href,
+                                'snippet': sn.get_text(strip=True) if sn else '', 'engine': 'ddg'})
+    except Exception:
+        pass
+    return results
+
+
+def unlimited_search(area, state=''):
+    """
+    UNLIMITED search — casts the widest possible net across the ENTIRE web.
+    No domain restrictions. Data can come from ANYWHERE:
+    news, blogs, forums, social media, reviews, government sites,
+    personal blogs, travel sites, mapping platforms, random websites.
+    """
+    all_results = []
+
+    # Phase 1: Broad unrestricted queries via ALL engines (DDG + Bing + Google News)
+    broad_queries = [
+        f'"{area}" traffic challan camera speed police',
+        f'"{area}" speed camera hidden camera location',
+        f'"{area}" got challaned fined traffic police where',
+        f'"{area}" traffic police checking nakabandi location spot',
+        f'"{area}" ITMS ANPR camera e-challan location',
+        f'"{area}" speed trap radar gun interceptor',
+        f'"{area}" traffic camera installation location CCTV',
+        f'"{area}" challan kahan lagta hai',
+        f'"{area}" avoid challan route traffic police',
+        f'"{area}" drunk driving checking helmet checking spot',
+    ]
+    for q in broad_queries:
+        all_results.extend(multi_search(q))
+        time.sleep(random.uniform(1.5, 3))
+
+    # Phase 2: User experience / review queries — no site: restrictions
+    experience_queries = [
+        f'"{area}" "got fined" OR "got challaned" OR "caught by" traffic',
+        f'"{area}" "speed camera" OR "hidden camera" experience',
+        f'"{area}" road trip traffic police experience review',
+        f'"{area}" "police was checking" OR "police were checking" location',
+        f'"{area}" "be careful" OR "beware" traffic police camera',
+        f'"{area}" highway "speed limit" camera fine',
+    ]
+    for q in experience_queries:
+        r = _ddg_search(q)
+        if r:
+            all_results.extend(r)
+        time.sleep(random.uniform(2, 4))
+
+    # Phase 3: Hindi / regional language queries
+    hindi_queries = [
+        f'"{area}" challan kaha kaha lagta hai police',
+        f'"{area}" traffic police kahan check karte',
+        f'"{area}" speed camera kahan hai location',
+        f'"{area}" nakabandi checking kahan hota hai',
+    ]
+    for q in hindi_queries:
+        r = _ddg_search(q)
+        if r:
+            all_results.extend(r)
+        time.sleep(random.uniform(2, 4))
+
+    # Phase 4: Infrastructure / smart city / govt data
+    infra_queries = [
+        f'"{area}" smart city ITMS camera installation',
+        f'"{area}" ANPR number plate recognition camera',
+        f'"{area}" traffic management system camera location',
+        f'"{area}" e-challan camera address installation 2024 2025 2026',
+    ]
+    for q in infra_queries:
+        r = _ddg_search(q)
+        if r:
+            all_results.extend(r)
+        time.sleep(random.uniform(2, 4))
+
+    log.info(f'    Total raw results from all sources: {len(all_results)}')
+    return _dedup(all_results)
+
+
+def follow_links(text, depth=1):
+    """Follow internal links from an article to discover more pages."""
+    links = []
+    for m in re.finditer(r'https?://[^\s<>"\']+', text):
+        url = m.group(0).rstrip('.,;:)')
+        domain = urlparse(url).netloc.lower()
+        if not any(d in domain for d in SKIP_DOMAINS) and len(url) < 300:
+            links.append(url)
+    return links[:5]
 
 
 # ============================================================
@@ -757,65 +887,74 @@ def run_cycle(memory):
 
     for area, state in areas:
         log.info(f'\n--- {area}, {state} ---')
-        queries = qbrain.generate(area, state)
 
-        for query in queries:
-            log.info(f'  Q: {query}')
-            results = multi_search(query)
-            log.info(f'  {len(results)} results')
+        # UNLIMITED SEARCH: cast the widest net across the entire internet
+        log.info(f'  Launching unlimited search...')
+        results = deep_search(area, state)
+        log.info(f'  Total unique results: {len(results)}')
 
-            for r in results:
-                url = r.get('url', '')
-                if not url or url in memory.data['dead_urls']:
-                    continue
+        visited_urls = set()
+        for r in results:
+            url = r.get('url', '')
+            if not url or url in memory.data['dead_urls'] or url in visited_urls:
+                continue
+            visited_urls.add(url)
 
-                combined = f"{r['title']} {r['snippet']}"
-                article = scrape_article(url)
-                if article:
-                    combined += ' ' + article
+            combined = r['title'] + ' ' + r['snippet']
+            article = scrape_article(url)
+            if article:
+                combined += ' ' + article
 
-                if not extractor.is_relevant(combined):
-                    continue
+                # Follow links found inside articles for even more data
+                for link_url in follow_links(article):
+                    if link_url not in visited_urls:
+                        visited_urls.add(link_url)
+                        link_text = scrape_article(link_url)
+                        if link_text and len(link_text) > 100:
+                            combined += ' ' + link_text
+                            time.sleep(random.uniform(0.5, 1.5))
 
-                locs, discovered = extractor.extract(combined, area)
-                if discovered:
-                    memory.queue_explore(discovered)
+            if not extractor.is_relevant(combined):
+                continue
 
-                for loc in locs:
-                    if loc.get('direct'):
-                        lat, lng = loc['lat'], loc['lng']
-                    else:
-                        lat, lng = geocode(loc['name'], area, state)
-                        if not lat:
-                            lat, lng = geocode(loc['name'], '', state)
+            locs, discovered = extractor.extract(combined, area)
+            if discovered:
+                memory.queue_explore(discovered)
+
+            for loc in locs:
+                if loc.get('direct'):
+                    lat, lng = loc['lat'], loc['lng']
+                else:
+                    lat, lng = geocode(loc['name'], area, state)
                     if not lat:
-                        continue
-                    if is_dup(lat, lng, existing + new_spots):
-                        continue
+                        lat, lng = geocode(loc['name'], '', state)
+                if not lat:
+                    continue
+                if is_dup(lat, lng, existing + new_spots):
+                    continue
 
-                    district = area.lower().replace(' ', '_')
-                    sid = mk_id(district, all_ids | {s['id'] for s in new_spots})
-                    cat = extractor.classify_category(combined)
-                    viols = extractor.extract_violations(combined)
-                    sev = extractor.severity(combined, viols)
-                    desc = r['snippet'] if r['snippet'] else combined[:200]
+                district = area.lower().replace(' ', '_')
+                sid = mk_id(district, all_ids | {s['id'] for s in new_spots})
+                cat = extractor.classify_category(combined)
+                viols = extractor.extract_violations(combined)
+                sev = extractor.severity(combined, viols)
+                desc = r['snippet'] if r['snippet'] else combined[:200]
 
-                    spot = {
-                        'id': sid,
-                        'name': f"{loc['name']} - {area}"[:80] if not loc.get('direct') else f"Spot at {lat:.4f},{lng:.4f}",
-                        'lat': round(lat, 4), 'lng': round(lng, 4),
-                        'category': cat, 'district': district, 'severity': sev,
-                        'description': desc[:250],
-                        'violations': viols,
-                        'active_hours': 'Unknown',
-                    }
-                    new_spots.append(spot)
-                    all_ids.add(sid)
-                    memory.record_hit(query, area, url, r.get('engine', ''))
-                    log.info(f'  *** NEW: {spot["name"]} ({lat:.4f}, {lng:.4f}) [{cat}]')
+                spot = {
+                    'id': sid,
+                    'name': ("%s - %s" % (loc['name'], area))[:80] if not loc.get('direct') else ("Spot at %.4f,%.4f" % (lat, lng)),
+                    'lat': round(lat, 4), 'lng': round(lng, 4),
+                    'category': cat, 'district': district, 'severity': sev,
+                    'description': desc[:250],
+                    'violations': viols,
+                    'active_hours': 'Unknown',
+                }
+                new_spots.append(spot)
+                all_ids.add(sid)
+                memory.record_hit('', area, url, r.get('engine', ''))
+                log.info(f'  *** NEW: {spot["name"]} ({lat:.4f}, {lng:.4f}) [{cat}]')
 
-                time.sleep(random.uniform(1, 2))
-            time.sleep(random.uniform(2, 4))
+            time.sleep(random.uniform(1, 2))
 
         memory.mark_searched(area.lower())
 
