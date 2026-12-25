@@ -821,7 +821,7 @@ def gh_push(new_spots, content, sha):
 # AREA SCHEDULER — decides what to search
 # ============================================================
 
-def pick_areas(memory, n=6):
+def pick_areas(memory, n=4):
     """Pick the best areas to search next. Self-expanding."""
     areas = []
 
@@ -869,6 +869,9 @@ def _guess_state(city):
 # ============================================================
 
 def run_cycle(memory):
+    CYCLE_TIME_BUDGET = 20 * 60  # 20 min hard budget (Actions timeout is 25)
+    cycle_start = time.time()
+
     log.info('=' * 70)
     log.info(f'CYCLE {memory.data["cycle"] + 1} — {datetime.now().isoformat()}')
     log.info('=' * 70)
@@ -883,20 +886,28 @@ def run_cycle(memory):
     extractor = LocationExtractor()
     qbrain = QueryBrain(memory)
     areas = pick_areas(memory)
-    log.info(f'Searching {len(areas)} areas this cycle')
+    log.info(f'Searching {len(areas)} areas this cycle (budget: {CYCLE_TIME_BUDGET//60}m)')
 
     new_spots = []
 
-    for area, state in areas:
-        log.info(f'\n--- {area}, {state} ---')
+    for ai, (area, state) in enumerate(areas):
+        elapsed = time.time() - cycle_start
+        if elapsed > CYCLE_TIME_BUDGET:
+            log.info(f'Time budget exhausted ({elapsed/60:.1f}m). Stopping search.')
+            break
 
-        # UNLIMITED SEARCH: cast the widest net across the entire internet
-        log.info(f'  Launching unlimited search...')
+        log.info(f'\n--- [{ai+1}/{len(areas)}] {area}, {state} (elapsed {elapsed/60:.1f}m) ---')
+
+        log.info(f'  Launching search...')
         results = deep_search(area, state)
         log.info(f'  Total unique results: {len(results)}')
 
         visited_urls = set()
-        for r in results:
+        for r in results[:15]:  # cap results per area to save time
+            if time.time() - cycle_start > CYCLE_TIME_BUDGET:
+                log.info(f'  Time budget hit mid-area, stopping.')
+                break
+
             url = r.get('url', '')
             if not url or url in memory.data['dead_urls'] or url in visited_urls:
                 continue
@@ -906,15 +917,6 @@ def run_cycle(memory):
             article = scrape_article(url)
             if article:
                 combined += ' ' + article
-
-                # Follow links found inside articles for even more data
-                for link_url in follow_links(article):
-                    if link_url not in visited_urls:
-                        visited_urls.add(link_url)
-                        link_text = scrape_article(link_url)
-                        if link_text and len(link_text) > 100:
-                            combined += ' ' + link_text
-                            time.sleep(random.uniform(0.5, 1.5))
 
             if not extractor.is_relevant(combined):
                 continue
@@ -956,12 +958,13 @@ def run_cycle(memory):
                 memory.record_hit('', area, url, r.get('engine', ''))
                 log.info(f'  *** NEW: {spot["name"]} ({lat:.4f}, {lng:.4f}) [{cat}]')
 
-            time.sleep(random.uniform(1, 2))
+            time.sleep(random.uniform(0.5, 1.5))
 
         memory.mark_searched(area.lower())
 
-        if len(new_spots) >= 15:
-            log.info(f'Pushing batch of {len(new_spots)}...')
+        # Push after each area so nothing is lost on timeout
+        if new_spots:
+            log.info(f'Pushing {len(new_spots)} spots after {area}...')
             existing, content, sha = gh_read_spots()
             if gh_push(new_spots, content, sha):
                 existing, content, sha = gh_read_spots()
