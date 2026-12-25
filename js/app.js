@@ -405,14 +405,23 @@
       var words = query.split(/\s+/).filter(function(w) { return stop.indexOf(w.toLowerCase()) === -1; });
       var shortQ = words.length > 2 ? words.slice(0, 2).join(' ') : query;
 
-      return nominatimSearch(query + ' Varanasi Uttar Pradesh', opts)
-        .then(function(r) { if (r && r.length) return r; return nominatimSearch(query + ' Uttar Pradesh India', opts); })
-        .then(function(r) { if (r && r.length) return r; return nominatimSearch(query, opts); })
-        .then(function(r) { if (r && r.length) return r; return photonSearch(query + ' Uttar Pradesh', optsPhoton); })
-        .then(function(r) { if (r && r.length) return r; return photonSearch(query, optsPhoton); })
-        .then(function(r) { if (r && r.length) return r; if (shortQ !== query) return nominatimSearch(shortQ + ' Uttar Pradesh', opts); return []; })
-        .then(function(r) { if (r && r.length) return r; if (shortQ !== query) return photonSearch(shortQ, optsPhoton); return []; })
-        .catch(function() { return []; });
+      var nomP = nominatimSearch(query + ' Uttar Pradesh India', opts);
+      var photP = photonSearch(query + ' Uttar Pradesh', optsPhoton);
+      var photP2 = photonSearch(query, optsPhoton);
+      var shortP = shortQ !== query ? photonSearch(shortQ, optsPhoton) : Promise.resolve([]);
+
+      return Promise.all([nomP, photP, photP2, shortP]).then(function(all) {
+        var seen = {};
+        var merged = [];
+        all.forEach(function(arr) {
+          if (!arr) return;
+          arr.forEach(function(r) {
+            var key = (Math.round(r.lat*1000)) + ',' + (Math.round(parseFloat(r.lon)*1000));
+            if (!seen[key]) { seen[key] = true; merged.push(r); }
+          });
+        });
+        return merged.slice(0, 8);
+      }).catch(function() { return []; });
     }
 
     function renderResults(spotResults, placeResults, query) {
@@ -512,9 +521,8 @@
       filterAndShowMarkers();
 
       renderResults(spotResults, null, query);
-      if (spotResults.length > 0) {
-        searchResults.innerHTML += '<div class="search-loading"><i class="fa-solid fa-spinner fa-spin"></i> Searching places...</div>';
-      }
+      searchResults.innerHTML += '<div class="search-loading"><i class="fa-solid fa-spinner fa-spin"></i> Searching places...</div>';
+      searchResults.classList.add('open');
 
       clearTimeout(geocodeTimer);
       geocodeTimer = setTimeout(function() {
