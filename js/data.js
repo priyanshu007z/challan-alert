@@ -1806,5 +1806,115 @@ const CHALLAN_SPOTS = [
     description: 'Near Ring Road junction. Under active monitoring. Regular checking for heavy vehicles and permits.',
     violations: ['Overloading', 'Permit', 'Fitness', 'Speed'],
     activeHours: '24/7', source: 'Amar Ujala Feb 2025 / Highway Reports', verified: true, lastUpdated: '2025-02'
+  },
+
+  // ============================================================
+  // NEW SPOTS - Dec 2026 Research Update
+  // ============================================================
+  {
+    id: 'vns-106', name: 'Lahurabir Crossing', lat: 25.3230, lng: 83.0050,
+    category: 'itms_camera', district: 'varanasi', severity: 'high',
+    description: 'Major commercial intersection with KICCC-linked ANPR and RLVD cameras. E-challan for red light, zebra crossing, and wrong side violations.',
+    violations: ['Red Light', 'Zebra Crossing', 'Wrong Side', 'No Parking'],
+    activeHours: '24/7', source: 'KICCC / Smart City Varanasi', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-107', name: 'Jagdishpur Crossing', lat: 25.3380, lng: 83.0280,
+    category: 'itms_camera', district: 'varanasi', severity: 'medium',
+    description: 'Part of 20-intersection Toyota CSR surveillance camera project. Connected to ICCC via optical fiber.',
+    violations: ['Red Light', 'Signal Jump', 'Wrong Side'],
+    activeHours: '24/7', source: 'Prabhat Khabar / Amar Ujala Apr 2025', verified: true, lastUpdated: '2025-04'
+  },
+  {
+    id: 'vns-108', name: 'Hanumangarhi Mandir Tiraha', lat: 25.3100, lng: 83.0080,
+    category: 'itms_camera', district: 'varanasi', severity: 'medium',
+    description: 'T-junction near Hanumangarhi temple. Part of 20-intersection camera expansion. High foot traffic zone.',
+    violations: ['No Parking', 'Signal Jump', 'Wrong Side'],
+    activeHours: '24/7', source: 'Amar Ujala Apr 2025', verified: true, lastUpdated: '2025-04'
+  },
+  {
+    id: 'vns-109', name: 'Varanasi Junction CCTV Hub', lat: 25.3178, lng: 82.9870,
+    category: 'anpr_camera', district: 'varanasi', severity: 'high',
+    description: '186 cameras monitoring Varanasi Junction railway station area. New hi-tech control room operational. Number plate scanning on approach roads.',
+    violations: ['No Parking', 'Wrong Side', 'Unauthorized Entry'],
+    activeHours: '24/7', source: 'Benaras Global Times 2025', verified: true, lastUpdated: '2025-12'
+  },
+
+  // Mirzapur - New spots
+  {
+    id: 'mzp-006', name: 'Mirzapur City Center - Kotwali Road', lat: 25.1460, lng: 82.5720,
+    category: 'police_checkpoint', district: 'mirzapur', severity: 'high',
+    description: 'Near Kotwali police station. Regular helmet, document, and fitness checks. Heavy enforcement area.',
+    violations: ['Helmet', 'Documents', 'Fitness', 'Insurance'],
+    activeHours: '9AM-8PM', source: 'Community Reports', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'mzp-007', name: 'Ahraura Crossing - NH', lat: 25.0200, lng: 82.8900,
+    category: 'police_checkpoint', district: 'mirzapur', severity: 'medium',
+    description: 'Highway police checkpoint on NH near Ahraura. Speed and overloading checks for commercial vehicles.',
+    violations: ['Speed', 'Overloading', 'Permit'],
+    activeHours: '24/7', source: 'Highway Reports', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'mzp-008', name: 'Vindhyachal Dham Gate', lat: 25.1630, lng: 82.5090,
+    category: 'police_checkpoint', district: 'mirzapur', severity: 'medium',
+    description: 'Major pilgrimage entry point. Heavy checking during Navratri and festivals. No parking enforcement.',
+    violations: ['No Parking', 'Overloading', 'Wrong Side'],
+    activeHours: '6AM-11PM', source: 'Community Reports', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'mzp-009', name: 'Marihan Town - Highway Checkpoint', lat: 25.0400, lng: 82.6600,
+    category: 'mobile_patrol', district: 'mirzapur', severity: 'medium',
+    description: 'Highway patrol zone near Marihan. Random speed checks and document verification for interstate vehicles.',
+    violations: ['Speed', 'Documents', 'Permit'],
+    activeHours: 'Random', source: 'Community Reports', verified: false, lastUpdated: '2026-12'
+  },
+
+  // Sonbhadra - New spots
+  {
+    id: 'snb-010', name: 'Hinduari - Sukrit Road Checkpoint', lat: 24.7050, lng: 83.0500,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'high',
+    description: 'Active police checkpoint on main road from Hinduari to Sukrit Warder. 50+ challans in single drive. Helmet and document checking.',
+    violations: ['Helmet', 'Documents', 'Black Film', 'Modified Silencer'],
+    activeHours: '9AM-6PM', source: 'Newstrack Dec 2025', verified: true, lastUpdated: '2025-12'
+  },
+  {
+    id: 'snb-011', name: 'NH-35 Renukoot - Speed Zone', lat: 24.2200, lng: 83.0300,
+    category: 'speed_camera', district: 'sonbhadra', severity: 'high',
+    description: 'Highway speed enforcement zone on NH-35 near Renukoot industrial area. Radar gun deployment for overspeeding.',
+    violations: ['Speed', 'Overloading'],
+    activeHours: '24/7', source: 'Highway Authority / Community Reports', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'snb-012', name: 'Chopan - Railway Crossing Area', lat: 24.5200, lng: 83.0200,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'medium',
+    description: 'Near Chopan railway crossing. Document checking and no-parking enforcement in town area.',
+    violations: ['Documents', 'No Parking', 'Helmet'],
+    activeHours: '8AM-6PM', source: 'Community Reports', verified: false, lastUpdated: '2026-12'
+  },
+
+  // Chandauli - New spots
+  {
+    id: 'chn-009', name: 'Chandauli Interceptor Vehicle Zone', lat: 25.2650, lng: 83.2650,
+    category: 'mobile_patrol', district: 'chandauli', severity: 'high',
+    description: 'High-tech interceptor vehicles deployed for traffic enforcement. Radar gun speed checks and document verification. 615+ challans in single drive.',
+    violations: ['Speed', 'Helmet', 'Seatbelt', 'Documents', 'Black Film'],
+    activeHours: 'Random', source: 'Amar Ujala Aug 2026 / Newstrack', verified: true, lastUpdated: '2026-12'
+  },
+
+  // Bhadohi - New spots
+  {
+    id: 'bhd-004', name: 'Bhadohi - Interceptor Vehicle Patrol', lat: 25.4000, lng: 82.5700,
+    category: 'mobile_patrol', district: 'bhadohi', severity: 'medium',
+    description: 'High-tech interceptor vehicles deployed for road safety enforcement. Random speed and document checks.',
+    violations: ['Speed', 'Helmet', 'Documents', 'Seatbelt'],
+    activeHours: 'Random', source: 'Amar Ujala Aug 2026', verified: true, lastUpdated: '2026-08'
+  },
+  {
+    id: 'bhd-005', name: 'Gyanpur Town - Main Road', lat: 25.3300, lng: 82.4800,
+    category: 'police_checkpoint', district: 'bhadohi', severity: 'medium',
+    description: 'District headquarters area. Regular traffic enforcement drives. Two-wheeler checking common.',
+    violations: ['Helmet', 'Documents', 'Modified Silencer'],
+    activeHours: '9AM-7PM', source: 'Community Reports', verified: true, lastUpdated: '2026-12'
   }
 ];

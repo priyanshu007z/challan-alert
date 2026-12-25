@@ -1,0 +1,21 @@
+{
+  "name": "Challan Alert - Traffic Safety Map",
+  "short_name": "Challan Alert",
+  "description": "Real-time traffic challan spot awareness map for Varanasi & neighboring districts",
+  "start_url": "/challan-alert/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#e94560",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23e94560'/><text x='50' y='65' font-size='45' text-anchor='middle' fill='white'>⚠</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["navigation", "utilities"],
+  "lang": "en",
+  "scope": "/challan-alert/"
+}

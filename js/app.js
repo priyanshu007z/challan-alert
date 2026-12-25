@@ -721,7 +721,10 @@
 
     document.getElementById('alertBanner').classList.add('show');
 
-    if (state.settings.soundEnabled) playAlertSound();
+    if (state.settings.soundEnabled) {
+      playAlertSound();
+      speakAlert(cat.label + ' ahead. ' + spot.name + '. ' + formatDistance(distance) + ' away.');
+    }
     if (state.settings.vibrationEnabled && navigator.vibrate) {
       navigator.vibrate([200, 100, 200, 100, 200]);
     }
@@ -766,6 +769,20 @@
     } catch (e) {
       // Audio not available
     }
+  }
+
+  function speakAlert(text) {
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        var msg = new SpeechSynthesisUtterance(text);
+        msg.rate = 1.1;
+        msg.pitch = 1;
+        msg.volume = 0.9;
+        msg.lang = 'en-IN';
+        window.speechSynthesis.speak(msg);
+      }
+    } catch (e) {}
   }
 
   // ---- SETTINGS ----
@@ -959,3 +976,7 @@
     init();
   }
 })();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(function() {});
+}
