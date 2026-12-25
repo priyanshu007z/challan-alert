@@ -1235,7 +1235,7 @@
   <div class="loading-screen" id="loadingScreen">
     <div class="loading-logo"><i class="fa-solid fa-shield-halved"></i></div>
     <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Challan Alert</div>
-    <div class="loading-text">Loading challan spots...</div>
+    <div class="loading-text" id="loadingText">Loading challan spots...</div>
   </div>
 
   <!-- Header -->
@@ -1297,6 +1297,17 @@
     <div class="sidebar-section">
       <h3>Categories</h3>
       <div class="category-filters" id="categoryFilters"></div>
+    </div>
+
+    <!-- Severity Quick Filter -->
+    <div class="sidebar-section">
+      <h3>Severity</h3>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="severity-btn active" data-sev="all" style="padding:5px 14px;border-radius:16px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;cursor:pointer">All</button>
+        <button class="severity-btn" data-sev="high" style="padding:5px 14px;border-radius:16px;border:1px solid #f44336;background:rgba(244,67,54,0.1);color:#f44336;font-size:12px;cursor:pointer">High Only</button>
+        <button class="severity-btn" data-sev="medium" style="padding:5px 14px;border-radius:16px;border:1px solid #ff9800;background:rgba(255,152,0,0.1);color:#ff9800;font-size:12px;cursor:pointer">Medium</button>
+        <button class="severity-btn" data-sev="low" style="padding:5px 14px;border-radius:16px;border:1px solid #4caf50;background:rgba(76,175,80,0.1);color:#4caf50;font-size:12px;cursor:pointer">Low</button>
+      </div>
     </div>
 
     <!-- Source Filter -->
@@ -1514,7 +1525,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="js/data.js?v=14"></script>
-  <script src="js/app.js?v=14"></script>
+  <script src="js/data.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>

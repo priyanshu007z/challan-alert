@@ -37,7 +37,8 @@
     satelliteTileLayer: null,
     audioContext: null,
     heatLayer: null,
-    routeLine: null
+    routeLine: null,
+    activeSeverity: 'all'
   };
 
   function isAiSpot(spot) {
@@ -47,7 +48,8 @@
   // ---- TILE LAYERS ----
   const TILES = {
     street: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+    satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
   };
 
   // ---- INIT ----
@@ -64,6 +66,8 @@
     initRouteChecker();
     updateSpotList();
 
+    var lt = document.getElementById('loadingText');
+    if (lt) lt.textContent = 'Loaded ' + CHALLAN_SPOTS.length + ' challan spots across ' + Object.keys(DISTRICTS).length + ' districts';
     setTimeout(() => {
       document.getElementById('loadingScreen').classList.add('hidden');
     }, 1200);
@@ -88,6 +92,11 @@
       maxZoom: 19
     });
 
+    state.darkTileLayer = L.tileLayer(TILES.dark, {
+      attribution: '&copy; CartoDB',
+      maxZoom: 19
+    });
+
     state.markerCluster = L.markerClusterGroup({
       maxClusterRadius: 50,
       spiderfyOnMaxZoom: true,
@@ -109,6 +118,29 @@
       if (state.reportMode) {
         state.reportLatLng = e.latlng;
       }
+    });
+
+    // Right-click to see spots in area
+    state.map.on('contextmenu', function(e) {
+      var nearSpots = [];
+      CHALLAN_SPOTS.forEach(function(s) {
+        var d = getDistance(e.latlng.lat, e.latlng.lng, s.lat, s.lng);
+        if (d <= 3000) nearSpots.push({ spot: s, distance: d });
+      });
+      nearSpots.sort(function(a, b) { return a.distance - b.distance; });
+      var html = '<div style="max-width:280px"><strong style="color:var(--accent)">' + nearSpots.length + ' spots within 3km</strong>';
+      if (nearSpots.length > 0) {
+        html += '<div style="margin-top:6px;max-height:200px;overflow-y:auto;font-size:12px">';
+        nearSpots.forEach(function(n) {
+          var cat = getCategoryById(n.spot.category);
+          html += '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05)">' +
+            '<span style="color:' + (cat ? cat.color : '#888') + '"><i class="fa-solid ' + (cat ? cat.icon : '') + '"></i></span> ' +
+            n.spot.name + ' <span style="color:var(--text-muted)">(' + formatDistance(n.distance) + ')</span></div>';
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+      L.popup().setLatLng(e.latlng).setContent(html).openOn(state.map);
     });
   }
 
@@ -214,8 +246,9 @@
       var verifiedMatch = !state.settings.verifiedOnly || spot.verified;
       var spotSource = isAiSpot(spot) ? 'ai' : 'manual';
       var sourceMatch = state.activeSources.has(spotSource);
+      var severityMatch = state.activeSeverity === 'all' || spot.severity === state.activeSeverity;
 
-      if (categoryMatch && districtMatch && verifiedMatch && sourceMatch) {
+      if (categoryMatch && districtMatch && verifiedMatch && sourceMatch && severityMatch) {
         state.markerCluster.addLayer(marker);
         state.filteredSpots.push(spot);
       }
@@ -286,6 +319,17 @@
         } else {
           state.activeCategories.delete(category);
         }
+        filterAndShowMarkers();
+      });
+    });
+
+    // Severity filter
+    document.querySelectorAll('.severity-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.severity-btn').forEach(function(b) { b.classList.remove('active'); b.style.fontWeight = '400'; });
+        this.classList.add('active');
+        this.style.fontWeight = '700';
+        state.activeSeverity = this.dataset.sev;
         filterAndShowMarkers();
       });
     });
@@ -493,8 +537,16 @@
     });
 
     document.getElementById('btnLayers').addEventListener('click', function() {
-      state.settings.satelliteView = !state.settings.satelliteView;
-      toggleSatellite();
+      var modes = ['street', 'satellite', 'dark'];
+      var current = state.mapMode || 'street';
+      var idx = (modes.indexOf(current) + 1) % modes.length;
+      state.mapMode = modes[idx];
+      state.map.removeLayer(state.tileLayer);
+      state.map.removeLayer(state.satelliteTileLayer);
+      state.map.removeLayer(state.darkTileLayer);
+      if (state.mapMode === 'satellite') { state.map.addLayer(state.satelliteTileLayer); state.settings.satelliteView = true; }
+      else if (state.mapMode === 'dark') { state.map.addLayer(state.darkTileLayer); state.settings.satelliteView = false; }
+      else { state.map.addLayer(state.tileLayer); state.settings.satelliteView = false; }
     });
 
     document.getElementById('btnFullscreen').addEventListener('click', function() {
