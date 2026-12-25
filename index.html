@@ -1269,6 +1269,9 @@
     <div class="loading-text" id="loadingText">Loading challan spots...</div>
   </div>
 
+  <!-- Offline Banner -->
+  <div id="offlineBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:10001;background:#f44336;color:white;text-align:center;padding:6px;font-size:12px;font-weight:600"><i class="fa-solid fa-wifi-slash"></i> You're offline — cached data shown</div>
+
   <!-- Header -->
   <header class="header">
     <div class="header-logo">
@@ -1483,6 +1486,7 @@
     <div class="drive-mode-nearest-type" id="driveModeSpotType">--</div>
     <div class="drive-mode-distance" id="driveModeDistance">--</div>
     <div class="drive-mode-unit" id="driveModeUnit">meters away</div>
+    <div id="driveModeETA" style="color:#ff9800;font-size:14px;font-weight:600;margin:4px 0"></div>
     <div class="drive-mode-speed" id="driveModeSpeed">0</div>
     <div class="drive-mode-speed-label">km/h</div>
     <div class="drive-mode-info">

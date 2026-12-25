@@ -1062,10 +1062,24 @@
       state.userMarker = L.marker(pos, { icon: userIcon, zIndexOffset: 1000 }).addTo(state.map);
       state.userMarker.bindPopup('<div style="padding:8px;color:#333;font-size:13px;font-weight:600">You are here</div>');
 
+      state.alertRadius = L.circle(pos, {
+        radius: state.settings.alertDistance,
+        color: 'rgba(233,69,96,0.3)',
+        fillColor: 'rgba(233,69,96,0.08)',
+        fillOpacity: 1,
+        weight: 1,
+        dashArray: '5,5',
+        interactive: false
+      }).addTo(state.map);
+
       state.map.setView(pos, 15, { animate: true });
     } else {
       state.userMarker.setLatLng(pos);
       state.userPulse.setLatLng(pos);
+      if (state.alertRadius) {
+        state.alertRadius.setLatLng(pos);
+        state.alertRadius.setRadius(state.settings.alertDistance);
+      }
     }
   }
 
@@ -1640,10 +1654,23 @@
         distEl.className = 'drive-mode-distance';
         if (nearestDist <= 300) distEl.classList.add('danger');
         else if (nearestDist <= 800) distEl.classList.add('warning');
+
+        // ETA calculation
+        var etaEl = document.getElementById('driveModeETA');
+        if (etaEl && speedVal > 5) {
+          var etaMinutes = (nearestDist / 1000) / speedVal * 60;
+          if (etaMinutes < 1) etaEl.textContent = 'Reaching in <1 min!';
+          else if (etaMinutes < 60) etaEl.textContent = 'ETA: ~' + Math.round(etaMinutes) + ' min';
+          else etaEl.textContent = 'ETA: ~' + (etaMinutes / 60).toFixed(1) + ' hr';
+        } else if (etaEl) {
+          etaEl.textContent = '';
+        }
       } else {
         document.getElementById('driveModeSpotName').textContent = 'No spots nearby';
         document.getElementById('driveModeSpotType').textContent = '--';
         document.getElementById('driveModeDistance').textContent = '--';
+        var etaEl2 = document.getElementById('driveModeETA');
+        if (etaEl2) etaEl2.textContent = '';
       }
     }
   }
@@ -1984,6 +2011,22 @@
       }
     });
   }
+
+  // Offline detection
+  function updateOnlineStatus() {
+    var banner = document.getElementById('offlineBanner');
+    if (banner) {
+      banner.style.display = navigator.onLine ? 'none' : '';
+      if (!navigator.onLine) {
+        document.querySelector('.header').style.marginTop = '28px';
+      } else {
+        document.querySelector('.header').style.marginTop = '';
+      }
+    }
+  }
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
 
   // Recently viewed tracker
   function trackRecentView(spot) {
