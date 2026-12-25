@@ -2007,5 +2007,177 @@ const CHALLAN_SPOTS = [
     description: 'Zone-wide joint checking for tinted glass and triple riding across 9 districts. 893 vehicles challaned, Rs 5.74 lakh fines (Nov 2026).',
     violations: ['Tinted Glass', 'Triple Riding', 'Modified Vehicle'],
     activeHours: 'Random drives', source: 'Amar Ujala Nov 2026', verified: true, lastUpdated: '2026-11'
+  },
+
+  // ============ NEW SPOTS - Varanasi-Robertsganj Route & Deep Research Dec 2026 ============
+
+  // Sonbhadra - Pashi Khurd (User reported - confirmed location)
+  {
+    id: 'snb-015', name: 'Pashi Khurd - Hidden Police Checkpoint', lat: 24.7557, lng: 83.0619,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'high',
+    description: 'Hidden traffic police checking point on the Varanasi-Robertsganj road near Pashi Khurd village. Frequent challan drives for helmet, documents, and speed violations. Located ~8km from Robertsganj on SH-5A corridor.',
+    violations: ['Helmet', 'Speed', 'Documents', 'Licence', 'Insurance'],
+    activeHours: 'Random - mostly daytime', source: 'User Report (Verified Location)', verified: true, lastUpdated: '2026-12'
+  },
+  // Sonbhadra - Chopan Police Thana on SH-5A
+  {
+    id: 'snb-016', name: 'Chopan - SH-5A Highway Checkpoint', lat: 24.4195, lng: 83.0271,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'high',
+    description: 'Chopan Police Thana on SH-5A highway. Joint checking with GRP (Government Railway Police). Drug seizures and vehicle checking drives. Major transit point on Varanasi-Waidhan route.',
+    violations: ['Documents', 'Overloading', 'Contraband', 'Helmet'],
+    activeHours: '24/7', source: 'UP Police Press Releases 2026', verified: true, lastUpdated: '2026-12'
+  },
+  // Sonbhadra - Robertsganj Kotwali Highway Checking
+  {
+    id: 'snb-017', name: 'Robertsganj Kotwali - Highway Enforcement', lat: 24.6898, lng: 83.0638,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'high',
+    description: 'SP-led intensive vehicle checking near Robertsganj Kotwali. SP Abhishek Verma conducts foot patrols with checking. 363 vehicles challaned, Rs 17.55 lakh in fines during one operation alone.',
+    violations: ['Overloading', 'Number Plate', 'Documents', 'Helmet', 'Seatbelt'],
+    activeHours: '8AM-10PM', source: 'Sandesh Wahak Nov 2025', verified: true, lastUpdated: '2025-11'
+  },
+  // Sonbhadra - Robertsganj Drunk Driving & Pressure Horn Zone
+  {
+    id: 'snb-018', name: 'Robertsganj - Drunk Driving Check Zone', lat: 24.6950, lng: 83.0580,
+    category: 'mobile_patrol', district: 'sonbhadra', severity: 'medium',
+    description: 'Joint drunk driving checking by Traffic Inspector, Traffic SI, and CC Team Robertsganj. 30 vehicles challaned for pressure horn in one drive. Regular evening enforcement.',
+    violations: ['Drunk Driving', 'Pressure Horn', 'Modified Vehicle'],
+    activeHours: '6PM-11PM', source: 'Sonbhadra Times May 2026', verified: true, lastUpdated: '2026-05'
+  },
+  // Sonbhadra - Shakti Nagar-Varanasi Highway Drug & Vehicle Check
+  {
+    id: 'snb-019', name: 'Shakti Nagar Highway - Police Interception Point', lat: 24.5700, lng: 83.0400,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'medium',
+    description: 'Highway interception point between Robertsganj and Chopan on Shakti Nagar-Varanasi State Highway. Joint Robertsganj Kotwali and Chopan police operations. Major drug seizures - 2.65 quintals ganja in one operation.',
+    violations: ['Documents', 'Overloading', 'Contraband', 'Speed'],
+    activeHours: 'Random - day & night', source: 'Free Press Journal 2026', verified: true, lastUpdated: '2026-12'
+  },
+  // Sonbhadra - Pashi Kalana area (near Pashi Khurd)
+  {
+    id: 'snb-020', name: 'Pashi Kalana - Road Checkpoint', lat: 24.7530, lng: 83.0560,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'medium',
+    description: 'Traffic police checking zone near Pashi Kalana village, adjacent to Pashi Khurd on the Varanasi-Robertsganj corridor. Part of regular highway patrolling by Robertsganj traffic police.',
+    violations: ['Helmet', 'Documents', 'Speed', 'Licence'],
+    activeHours: 'Daytime', source: 'Community Report', verified: false, lastUpdated: '2026-12'
+  },
+
+  // Mirzapur - Intensive Checking Zone
+  {
+    id: 'mzp-011', name: 'Mirzapur City - Intensive Checking Zone', lat: 25.1500, lng: 82.5800,
+    category: 'mobile_patrol', district: 'mirzapur', severity: 'high',
+    description: '3,556 vehicles checked in just 2 hours (4-6PM), 936 no-helmet and 318 triple-riding challans, 13 vehicles seized, Rs 13.61 lakh fines. Regular Varanasi Zone coordinated drives.',
+    violations: ['Helmet', 'Triple Riding', 'Documents', 'Overloading'],
+    activeHours: '4PM-6PM (drive hours)', source: 'Amar Ujala Nov 2026', verified: true, lastUpdated: '2026-11'
+  },
+  // Mirzapur - Ahraura Town (on Varanasi-Robertsganj route)
+  {
+    id: 'mzp-012', name: 'Ahraura - Highway Checkpoint', lat: 25.0310, lng: 82.8850,
+    category: 'police_checkpoint', district: 'mirzapur', severity: 'medium',
+    description: 'Highway checkpoint at Ahraura town on the Varanasi-Robertsganj route. Sand/mineral transport vehicles frequently checked. 16 vehicles caught illegally transporting sand in one drive.',
+    violations: ['Overloading', 'Documents', 'Illegal Transport', 'Number Plate'],
+    activeHours: '8AM-8PM', source: 'Amar Ujala', verified: true, lastUpdated: '2026-12'
+  },
+  // Mirzapur - Chunar Road Checking
+  {
+    id: 'mzp-013', name: 'Chunar - Traffic Checking Zone', lat: 25.1264, lng: 82.8810,
+    category: 'police_checkpoint', district: 'mirzapur', severity: 'medium',
+    description: 'Chunar Police Station area - regular vehicle checking on the Mirzapur-Robertsganj corridor. Part of Mirzapur district enforcement covering the Varanasi-Sonbhadra route.',
+    violations: ['Helmet', 'Documents', 'Speed', 'Overloading'],
+    activeHours: 'Random', source: 'District Police Records', verified: true, lastUpdated: '2026-12'
+  },
+  // Mirzapur - Vindhyachal Area
+  {
+    id: 'mzp-014', name: 'Vindhyachal - Police Checking Point', lat: 25.1731, lng: 82.5675,
+    category: 'police_checkpoint', district: 'mirzapur', severity: 'medium',
+    description: 'Vindhyachal police station area - enforcement near the pilgrimage city. Special checking during festivals. DM-ordered challan drives for tobacco use and traffic violations near temple.',
+    violations: ['Helmet', 'Parking', 'Documents', 'Public Nuisance'],
+    activeHours: 'Daytime & festivals', source: 'Free Press Journal 2026', verified: true, lastUpdated: '2026-12'
+  },
+  // Mirzapur - Pratappur Toll Plaza area
+  {
+    id: 'mzp-015', name: 'Pratappur Toll Plaza - NH-35', lat: 25.1150, lng: 82.4800,
+    category: 'speed_camera', district: 'mirzapur', severity: 'high',
+    description: 'Toll plaza on NH-35 (old NH-7) Varanasi-Hanumana section. NHAI enforcement with FASTag checking. Speed monitoring between toll plazas - vehicles clocked faster than speed limit get automatic challans.',
+    violations: ['Speed', 'No FASTag', 'Overloading', 'Documents'],
+    activeHours: '24/7', source: 'NHAI PIB Records', verified: true, lastUpdated: '2026-12'
+  },
+
+  // Bhadohi - New spots
+  {
+    id: 'bhd-006', name: 'Bhadohi - Interceptor Vehicle Patrol', lat: 25.3950, lng: 82.5700,
+    category: 'mobile_patrol', district: 'bhadohi', severity: 'high',
+    description: 'Modern interceptor vehicles with speed laser guns, ANPR cameras, night-vision, breathalyser, and alcohol meter. Flagged off by SP Abhinav Tyagi (Aug 2026). Operates on major roads, NH & SH highways.',
+    violations: ['Speed', 'Drunk Driving', 'Stunts', 'Noise Pollution', 'Pollution'],
+    activeHours: 'Random patrols', source: 'Amar Ujala Aug 2026', verified: true, lastUpdated: '2026-08'
+  },
+  {
+    id: 'bhd-007', name: 'Gopiganj - Zero Fatality Enforcement Zone', lat: 25.4537, lng: 82.5151,
+    category: 'police_checkpoint', district: 'bhadohi', severity: 'high',
+    description: 'Special enforcement zone under "Zero Fatality District" campaign. Interceptor vehicles and foot patrols by traffic police. Part of SP-ordered enforcement drive in Gopiganj area.',
+    violations: ['Helmet', 'Speed', 'Seatbelt', 'Drunk Driving', 'Documents'],
+    activeHours: 'Random drives', source: 'Amar Ujala Aug 2026', verified: true, lastUpdated: '2026-08'
+  },
+  {
+    id: 'bhd-008', name: 'Aurai - Zero Fatality Enforcement Zone', lat: 25.3400, lng: 82.4650,
+    category: 'police_checkpoint', district: 'bhadohi', severity: 'medium',
+    description: 'Aurai area enforcement under Zero Fatality District campaign. Interceptor vehicle patrols with ANPR, speed laser guns, and breathalysers. Regular checking drives.',
+    violations: ['Helmet', 'Speed', 'Drunk Driving', 'Documents'],
+    activeHours: 'Random drives', source: 'Amar Ujala Aug 2026', verified: true, lastUpdated: '2026-08'
+  },
+  {
+    id: 'bhd-009', name: 'Gyanpur - SP Office Checking Zone', lat: 25.3240, lng: 82.4890,
+    category: 'police_checkpoint', district: 'bhadohi', severity: 'medium',
+    description: 'Vehicle checking near SP Office, Gyanpur. 461 vehicles challaned during Traffic Awareness Month. Regular checking at crossroads and T-junctions by traffic department and police jointly.',
+    violations: ['Helmet', 'Seatbelt', 'Wrong Side', 'Documents'],
+    activeHours: 'Daytime', source: 'Amar Ujala', verified: true, lastUpdated: '2026-10'
+  },
+  {
+    id: 'bhd-010', name: 'Bhadohi City - School Vehicle Checking', lat: 25.3985, lng: 82.5720,
+    category: 'mobile_patrol', district: 'bhadohi', severity: 'low',
+    description: 'School vehicle enforcement drives. 12 vehicles challaned, 3 seized in one operation. Checking for safety standards, fitness certificates, and driver documents.',
+    violations: ['Fitness Certificate', 'Documents', 'Overloading', 'Safety Standards'],
+    activeHours: '7AM-9AM, 1PM-3PM', source: 'Amar Ujala Apr 2026', verified: true, lastUpdated: '2026-04'
+  },
+
+  // Varanasi - Prayagraj Highway
+  {
+    id: 'vns-112', name: 'Varanasi-Prayagraj Highway - Commissioner Zone', lat: 25.3350, lng: 82.9450,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'high',
+    description: 'Police Commissioner personally inspected this highway (May 2026). Crackdown on illegal encroachment and unauthorized vehicle stands. Frequent checking with heavy enforcement.',
+    violations: ['Illegal Parking', 'Encroachment', 'Documents', 'Overloading'],
+    activeHours: '8AM-10PM', source: 'Amar Ujala May 2026', verified: true, lastUpdated: '2026-05'
+  },
+  // Varanasi - Major Drive Zone (34,355 vehicles)
+  {
+    id: 'vns-113', name: 'Varanasi Zone Mega Checking Drive', lat: 25.3100, lng: 83.0150,
+    category: 'mobile_patrol', district: 'varanasi', severity: 'high',
+    description: '34,355 vehicles checked in one 2-hour drive (4-6PM) across 9 districts. 9,988 no-helmet challans, 2,779 triple-riding challans, 188 vehicles seized. Regular Varanasi Zone coordinated operation.',
+    violations: ['Helmet', 'Triple Riding', 'Documents', 'Overloading'],
+    activeHours: '4PM-6PM (drive hours)', source: 'Swatantra Prabhat Nov 2026', verified: true, lastUpdated: '2026-11'
+  },
+  // Varanasi - Special Challan Drive (257 vehicles)
+  {
+    id: 'vns-114', name: 'Varanasi Commissionerate - Illegal Parking Drive', lat: 25.3220, lng: 83.0100,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'medium',
+    description: 'Commissionerate police special drive: 257 vehicles challaned for illegal parking and traffic violations. 386 challans and 19 vehicles seized in Jan 2026 drive.',
+    violations: ['Illegal Parking', 'Traffic Violations', 'Documents'],
+    activeHours: 'Daytime', source: 'Aira News Jan 2026', verified: true, lastUpdated: '2026-01'
+  },
+
+  // Sonbhadra - Robertsganj-Ghorawal Road
+  {
+    id: 'snb-021', name: 'Robertsganj-Ghorawal Road - Police Check', lat: 24.7200, lng: 83.1200,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'medium',
+    description: 'Police checking point on Robertsganj-Ghorawal road. Drug seizure operations - container with ganja intercepted (Sep 2026). Regular vehicle checking on this route.',
+    violations: ['Documents', 'Contraband', 'Overloading', 'Speed'],
+    activeHours: 'Random', source: 'Janpad News Sep 2026', verified: true, lastUpdated: '2026-09'
+  },
+
+  // Sonbhadra - 34,000+ Challans District-wide Enforcement
+  {
+    id: 'snb-022', name: 'Sonbhadra District - Major Enforcement Zone', lat: 24.6700, lng: 83.0500,
+    category: 'mobile_patrol', district: 'sonbhadra', severity: 'high',
+    description: 'Sonbhadra district issued 34,000+ challans with Rs 4.65 crore+ in fines (through Nov 2026). Heavy enforcement across all highways and town areas. Mineral transport vehicles monitored via radio frequency.',
+    violations: ['Helmet', 'Speed', 'Overloading', 'Documents', 'Illegal Mining Transport'],
+    activeHours: 'All hours', source: 'ITDC India Nov 2026', verified: true, lastUpdated: '2026-11'
   }
 ];

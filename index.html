@@ -885,6 +885,170 @@
       color: white;
     }
 
+    .gmaps-input-group {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .gmaps-input-group input { flex: 1; }
+
+    .gmaps-parse-btn {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      background: rgba(233,69,96,0.1);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .gmaps-parse-btn:hover { background: var(--accent); color: white; }
+
+    .gmaps-status {
+      font-size: 11px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .gmaps-status.success { color: #4caf50; display: block; }
+    .gmaps-status.error { color: #e53935; display: block; }
+
+    /* ========== DRIVING ALERT MODE ========== */
+    .drive-mode-panel {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.95);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .drive-mode-panel.active { display: flex; }
+
+    .drive-mode-status {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
+    }
+
+    .drive-mode-nearest-label {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .drive-mode-nearest-name {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+      max-width: 90vw;
+      word-wrap: break-word;
+    }
+
+    .drive-mode-nearest-type {
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .drive-mode-distance {
+      font-size: 96px;
+      font-weight: 900;
+      color: #4caf50;
+      line-height: 1;
+      margin-bottom: 8px;
+      transition: color 0.3s;
+    }
+
+    .drive-mode-distance.warning { color: var(--warning); }
+    .drive-mode-distance.danger { color: var(--accent); }
+
+    .drive-mode-unit {
+      font-size: 18px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    .drive-mode-speed {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .drive-mode-speed-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 32px;
+    }
+
+    .drive-mode-info {
+      font-size: 12px;
+      color: var(--text-muted);
+      max-width: 320px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .drive-mode-stop {
+      padding: 14px 48px;
+      border-radius: 32px;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .drive-mode-stop:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .drive-mode-gmaps-btn {
+      margin-top: 16px;
+      padding: 10px 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .drive-mode-gmaps-btn:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.3);
+    }
+
     /* ========== CUSTOM MARKERS ========== */
     .custom-marker {
       display: flex;
@@ -1109,6 +1273,28 @@
     <button class="map-ctrl-btn" id="btnGPS" title="My Location"><i class="fa-solid fa-location-crosshairs"></i></button>
     <button class="map-ctrl-btn" id="btnLayers" title="Map Layers"><i class="fa-solid fa-layer-group"></i></button>
     <button class="map-ctrl-btn" id="btnFullscreen" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+    <button class="map-ctrl-btn" id="btnDriveMode" title="Driving Alert Mode" style="background:rgba(233,69,96,0.15);border-color:var(--accent);color:var(--accent)"><i class="fa-solid fa-car"></i></button>
+  </div>
+
+  <!-- Driving Alert Mode Panel -->
+  <div class="drive-mode-panel" id="driveModePanel">
+    <div class="drive-mode-status" id="driveModeStatus"><i class="fa-solid fa-satellite-dish"></i> MONITORING</div>
+    <div class="drive-mode-nearest-label">Nearest Challan Zone</div>
+    <div class="drive-mode-nearest-name" id="driveModeSpotName">Scanning...</div>
+    <div class="drive-mode-nearest-type" id="driveModeSpotType">--</div>
+    <div class="drive-mode-distance" id="driveModeDistance">--</div>
+    <div class="drive-mode-unit" id="driveModeUnit">meters away</div>
+    <div class="drive-mode-speed" id="driveModeSpeed">0</div>
+    <div class="drive-mode-speed-label">km/h</div>
+    <div class="drive-mode-info">
+      <i class="fa-solid fa-volume-high"></i> Voice &amp; notification alerts active.<br>
+      Switch to Google Maps — alerts continue in background.
+    </div>
+    <a class="drive-mode-gmaps-btn" id="driveModeGmapsLink" href="#" target="_blank" rel="noopener">
+      <i class="fa-brands fa-google"></i> Open Google Maps
+    </a>
+    <br>
+    <button class="drive-mode-stop" id="driveModeStop"><i class="fa-solid fa-stop"></i> Stop Alerts</button>
   </div>
 
   <!-- Alert Banner -->
@@ -1217,8 +1403,16 @@
       <label>Description</label>
       <textarea id="reportDesc" rows="3" placeholder="What kind of enforcement? Any details about timing?"></textarea>
     </div>
+    <div class="report-field">
+      <label><i class="fa-brands fa-google" style="color:#4285f4"></i> Google Maps Location (paste link or coordinates)</label>
+      <div class="gmaps-input-group">
+        <input type="text" id="reportGmapsInput" placeholder="Paste Google Maps link or 25.3176, 83.0056">
+        <button type="button" class="gmaps-parse-btn" id="reportGmapsParse"><i class="fa-solid fa-location-crosshairs"></i> Set</button>
+      </div>
+      <div class="gmaps-status" id="gmapsStatus"></div>
+    </div>
     <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">
-      <i class="fa-solid fa-info-circle"></i> Tap/click on the map to set the spot location, or it will use your current GPS position.
+      <i class="fa-solid fa-info-circle"></i> Paste a Google Maps link, enter coordinates (lat, lng), tap the map, or use your GPS position.
     </p>
     <div class="report-actions">
       <button class="report-btn cancel" id="reportCancel">Cancel</button>
@@ -1229,7 +1423,7 @@
   <!-- Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-  <script src="js/data.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/data.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

@@ -52,6 +52,7 @@
     initSearch();
     initSettings();
     initReport();
+    initDriveMode();
     initGPS();
     updateSpotList();
 
@@ -146,7 +147,8 @@
       distanceText = '<div class="popup-info-row"><i class="fa-solid fa-route"></i> ' + formatDistance(d) + ' from you</div>';
     }
 
-    var googleMapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + spot.lat + ',' + spot.lng;
+    var googleMapsNavUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + spot.lat + ',' + spot.lng;
+    var googleMapsViewUrl = 'https://www.google.com/maps?q=' + spot.lat + ',' + spot.lng;
 
     return '<div class="popup-inner">' +
       '<div class="popup-header">' +
@@ -161,13 +163,15 @@
       '<div class="popup-info-row"><i class="fa-solid fa-clock"></i> ' + spot.activeHours + '</div>' +
       '<div class="popup-info-row"><i class="fa-solid fa-map-pin"></i> ' + (dist ? dist.label : spot.district) + '</div>' +
       '<div class="popup-info-row"><i class="fa-solid fa-database"></i> ' + spot.source + '</div>' +
+      '<div class="popup-info-row"><i class="fa-solid fa-location-dot" style="color:#4285f4"></i> <span style="font-size:10px;color:#8892a4;cursor:pointer" onclick="window.challanApp.copyCoords(' + spot.lat + ',' + spot.lng + ')">' + spot.lat.toFixed(6) + ', ' + spot.lng.toFixed(6) + ' <i class="fa-regular fa-copy"></i></span></div>' +
       '<div class="popup-info-row">' +
         '<span class="spot-card-badge ' + severityClass + '">' + spot.severity + ' risk</span>' +
         (spot.verified ? '<span style="color:#4caf50;font-size:11px"><i class="fa-solid fa-circle-check"></i> Verified</span>' : '<span style="color:#f9a825;font-size:11px"><i class="fa-solid fa-circle-question"></i> Unverified</span>') +
       '</div>' +
       distanceText +
       '<div class="popup-actions">' +
-        '<a class="popup-btn primary" href="' + googleMapsUrl + '" target="_blank" rel="noopener"><i class="fa-solid fa-diamond-turn-right"></i> Navigate</a>' +
+        '<a class="popup-btn primary" href="' + googleMapsNavUrl + '" target="_blank" rel="noopener"><i class="fa-solid fa-diamond-turn-right"></i> Navigate</a>' +
+        '<a class="popup-btn" href="' + googleMapsViewUrl + '" target="_blank" rel="noopener" style="color:#4285f4;border-color:#4285f4"><i class="fa-brands fa-google"></i> Maps</a>' +
         '<button class="popup-btn" onclick="window.challanApp.shareSpot(\'' + spot.id + '\')"><i class="fa-solid fa-share-nodes"></i> Share</button>' +
       '</div>' +
     '</div>';
@@ -729,6 +733,8 @@
       navigator.vibrate([200, 100, 200, 100, 200]);
     }
 
+    sendNotification('Challan Zone Ahead!', cat.label + ' - ' + spot.name + ' (' + formatDistance(distance) + ')', 'alert-' + spot.id);
+
     setTimeout(hideAlert, 8000);
   }
 
@@ -832,6 +838,58 @@
     }
   }
 
+  // ---- GOOGLE MAPS COORDINATE PARSER ----
+  function parseGoogleMapsInput(input) {
+    input = input.trim();
+    if (!input) return null;
+
+    var lat, lng;
+
+    var coordMatch = input.match(/^(-?\d+\.?\d*)\s*[,\s]\s*(-?\d+\.?\d*)$/);
+    if (coordMatch) {
+      lat = parseFloat(coordMatch[1]);
+      lng = parseFloat(coordMatch[2]);
+      if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat: lat, lng: lng };
+    }
+
+    var atMatch = input.match(/@(-?\d+\.?\d+),(-?\d+\.?\d+)/);
+    if (atMatch) {
+      lat = parseFloat(atMatch[1]);
+      lng = parseFloat(atMatch[2]);
+      if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat: lat, lng: lng };
+    }
+
+    var qMatch = input.match(/[?&]q=(-?\d+\.?\d+),(-?\d+\.?\d+)/);
+    if (qMatch) {
+      lat = parseFloat(qMatch[1]);
+      lng = parseFloat(qMatch[2]);
+      if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat: lat, lng: lng };
+    }
+
+    var destMatch = input.match(/destination=(-?\d+\.?\d+),(-?\d+\.?\d+)/);
+    if (destMatch) {
+      lat = parseFloat(destMatch[1]);
+      lng = parseFloat(destMatch[2]);
+      if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat: lat, lng: lng };
+    }
+
+    var bangMatch = input.match(/!3d(-?\d+\.?\d+)!4d(-?\d+\.?\d+)/);
+    if (bangMatch) {
+      lat = parseFloat(bangMatch[1]);
+      lng = parseFloat(bangMatch[2]);
+      if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat: lat, lng: lng };
+    }
+
+    var llMatch = input.match(/ll=(-?\d+\.?\d+),(-?\d+\.?\d+)/);
+    if (llMatch) {
+      lat = parseFloat(llMatch[1]);
+      lng = parseFloat(llMatch[2]);
+      if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat: lat, lng: lng };
+    }
+
+    return null;
+  }
+
   // ---- REPORT ----
   function initReport() {
     document.getElementById('btnReport').addEventListener('click', function() {
@@ -843,6 +901,41 @@
       document.getElementById('reportPanel').classList.remove('open');
       state.reportMode = false;
       state.reportLatLng = null;
+      clearGmapsStatus();
+    });
+
+    document.getElementById('reportGmapsParse').addEventListener('click', function() {
+      var input = document.getElementById('reportGmapsInput').value;
+      var result = parseGoogleMapsInput(input);
+      var statusEl = document.getElementById('gmapsStatus');
+
+      if (result) {
+        state.reportLatLng = { lat: result.lat, lng: result.lng };
+        state.map.setView([result.lat, result.lng], 17, { animate: true });
+
+        if (state._reportPreviewMarker) state.map.removeLayer(state._reportPreviewMarker);
+        var previewIcon = L.divIcon({
+          className: '',
+          html: '<div style="width:28px;height:28px;background:#e94560;border-radius:50%;border:3px solid white;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(233,69,96,0.5)"><i class="fa-solid fa-plus" style="color:white;font-size:12px"></i></div>',
+          iconSize: [28, 28], iconAnchor: [14, 14]
+        });
+        state._reportPreviewMarker = L.marker([result.lat, result.lng], { icon: previewIcon }).addTo(state.map);
+        state._reportPreviewMarker.bindPopup('<div style="padding:8px;color:#333;font-size:12px"><strong>New Spot Location</strong><br>' + result.lat.toFixed(6) + ', ' + result.lng.toFixed(6) + '</div>').openPopup();
+
+        statusEl.textContent = '\u2713 Location set: ' + result.lat.toFixed(6) + ', ' + result.lng.toFixed(6);
+        statusEl.className = 'gmaps-status success';
+      } else {
+        statusEl.textContent = '\u2717 Could not parse. Use: 25.3176, 83.0056 or paste a Google Maps link';
+        statusEl.className = 'gmaps-status error';
+      }
+    });
+
+    document.getElementById('reportGmapsInput').addEventListener('paste', function() {
+      var self = this;
+      setTimeout(function() {
+        var result = parseGoogleMapsInput(self.value);
+        if (result) document.getElementById('reportGmapsParse').click();
+      }, 100);
     });
 
     document.getElementById('reportSubmit').addEventListener('click', function() {
@@ -863,7 +956,7 @@
         lat = state.userPosition.lat;
         lng = state.userPosition.lng;
       } else {
-        alert('Please enable GPS or tap the map to set location');
+        alert('Please enable GPS, paste a Google Maps link, or tap the map');
         return;
       }
 
@@ -905,12 +998,143 @@
       document.getElementById('reportPanel').classList.remove('open');
       document.getElementById('reportName').value = '';
       document.getElementById('reportDesc').value = '';
+      clearGmapsStatus();
       state.reportMode = false;
       state.reportLatLng = null;
 
       state.map.setView([newSpot.lat, newSpot.lng], 16);
       marker.openPopup();
     });
+  }
+
+  function clearGmapsStatus() {
+    var el = document.getElementById('gmapsStatus');
+    if (el) { el.className = 'gmaps-status'; el.textContent = ''; }
+    var inp = document.getElementById('reportGmapsInput');
+    if (inp) inp.value = '';
+    if (state._reportPreviewMarker) {
+      state.map.removeLayer(state._reportPreviewMarker);
+      state._reportPreviewMarker = null;
+    }
+  }
+
+  // ---- DRIVING ALERT MODE ----
+  function initDriveMode() {
+    var panel = document.getElementById('driveModePanel');
+    var driveInterval = null;
+
+    document.getElementById('btnDriveMode').addEventListener('click', function() {
+      startDriveMode();
+    });
+
+    document.getElementById('driveModeStop').addEventListener('click', function() {
+      stopDriveMode();
+    });
+
+    function startDriveMode() {
+      if (!state.gpsActive) startGPS();
+
+      requestNotificationPermission();
+
+      panel.classList.add('active');
+      state.settings.autoCenter = true;
+      state.settings.soundEnabled = true;
+
+      try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); } catch(e) {}
+
+      try {
+        if (navigator.wakeLock) {
+          navigator.wakeLock.request('screen').then(function(lock) {
+            state._wakeLock = lock;
+          }).catch(function() {});
+        }
+      } catch(e) {}
+
+      driveInterval = setInterval(updateDriveModeUI, 1000);
+      updateDriveModeUI();
+    }
+
+    function stopDriveMode() {
+      panel.classList.remove('active');
+      if (driveInterval) { clearInterval(driveInterval); driveInterval = null; }
+      state.settings.autoCenter = false;
+
+      if (state._wakeLock) {
+        state._wakeLock.release().catch(function(){});
+        state._wakeLock = null;
+      }
+
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e) {}
+    }
+
+    function updateDriveModeUI() {
+      if (!state.userPosition) {
+        document.getElementById('driveModeStatus').innerHTML = '<i class="fa-solid fa-satellite-dish"></i> WAITING FOR GPS';
+        return;
+      }
+
+      document.getElementById('driveModeStatus').innerHTML = '<i class="fa-solid fa-satellite-dish"></i> MONITORING';
+      document.getElementById('driveModeSpeed').textContent = state.speed || 0;
+
+      var nearest = null;
+      var nearestDist = Infinity;
+
+      state.filteredSpots.forEach(function(spot) {
+        var dist = getDistance(state.userPosition.lat, state.userPosition.lng, spot.lat, spot.lng);
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearest = spot;
+        }
+      });
+
+      var gmapsLink = document.getElementById('driveModeGmapsLink');
+      gmapsLink.href = 'https://www.google.com/maps/dir/?api=1&destination=' + state.userPosition.lat + ',' + state.userPosition.lng + '&travelmode=driving';
+
+      if (nearest) {
+        var cat = getCategoryById(nearest.category);
+        document.getElementById('driveModeSpotName').textContent = nearest.name;
+        document.getElementById('driveModeSpotType').textContent = cat ? cat.label : nearest.category;
+
+        var distEl = document.getElementById('driveModeDistance');
+        if (nearestDist < 1000) {
+          distEl.textContent = Math.round(nearestDist);
+          document.getElementById('driveModeUnit').textContent = 'meters away';
+        } else {
+          distEl.textContent = (nearestDist / 1000).toFixed(1);
+          document.getElementById('driveModeUnit').textContent = 'km away';
+        }
+
+        distEl.className = 'drive-mode-distance';
+        if (nearestDist <= 300) distEl.classList.add('danger');
+        else if (nearestDist <= 800) distEl.classList.add('warning');
+      } else {
+        document.getElementById('driveModeSpotName').textContent = 'No spots nearby';
+        document.getElementById('driveModeSpotType').textContent = '--';
+        document.getElementById('driveModeDistance').textContent = '--';
+      }
+    }
+  }
+
+  // ---- NOTIFICATIONS ----
+  function requestNotificationPermission() {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }
+
+  function sendNotification(title, body, tag) {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        var n = new Notification(title, {
+          body: body,
+          icon: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="%23e94560"/><text x="32" y="44" font-size="32" fill="white" text-anchor="middle" font-family="sans-serif">!</text></svg>'),
+          tag: tag || 'challan-alert',
+          requireInteraction: true,
+          vibrate: [200, 100, 200]
+        });
+        setTimeout(function() { n.close(); }, 10000);
+      } catch(e) {}
+    }
   }
 
   // ---- HELPERS ----
@@ -966,6 +1190,14 @@
           prompt('Copy this link:', text);
         });
       }
+    },
+    copyCoords: function(lat, lng) {
+      var text = lat.toFixed(6) + ', ' + lng.toFixed(6);
+      navigator.clipboard.writeText(text).then(function() {
+        alert('Coordinates copied: ' + text);
+      }).catch(function() {
+        prompt('Copy coordinates:', text);
+      });
     }
   };
 
