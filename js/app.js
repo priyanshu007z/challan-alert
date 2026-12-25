@@ -540,9 +540,9 @@
       localStorage.setItem('theme', isLight ? 'dark' : 'light');
       this.innerHTML = isLight ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
     });
-    // Restore saved theme
+    // Restore saved theme or auto-detect
     var savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'light') {
+    if (savedTheme === 'light' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)) {
       document.documentElement.setAttribute('data-theme', 'light');
       document.getElementById('btnTheme').innerHTML = '<i class="fa-solid fa-moon"></i>';
     }
@@ -1461,6 +1461,29 @@
       case 'Escape':
         document.getElementById('sidebar').classList.remove('open');
         hideAlert();
+        var km = document.getElementById('shortcutsModal');
+        if (km) km.remove();
+        break;
+      case '?':
+        var existing = document.getElementById('shortcutsModal');
+        if (existing) { existing.remove(); break; }
+        var modal = document.createElement('div');
+        modal.id = 'shortcutsModal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.6)';
+        modal.innerHTML = '<div style="background:var(--bg-card);border-radius:16px;padding:24px;max-width:340px;width:90%;box-shadow:var(--shadow)">' +
+          '<h3 style="color:var(--text);margin:0 0 16px;font-size:16px"><i class="fa-solid fa-keyboard"></i> Keyboard Shortcuts</h3>' +
+          '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;color:var(--text-muted)">' +
+          '<kbd style="background:var(--bg);padding:2px 8px;border-radius:4px;font-family:monospace;color:var(--text)">/</kbd><span>Focus search</span>' +
+          '<kbd style="background:var(--bg);padding:2px 8px;border-radius:4px;font-family:monospace;color:var(--text)">H</kbd><span>Toggle heatmap</span>' +
+          '<kbd style="background:var(--bg);padding:2px 8px;border-radius:4px;font-family:monospace;color:var(--text)">D</kbd><span>Driving mode</span>' +
+          '<kbd style="background:var(--bg);padding:2px 8px;border-radius:4px;font-family:monospace;color:var(--text)">T</kbd><span>Theme toggle</span>' +
+          '<kbd style="background:var(--bg);padding:2px 8px;border-radius:4px;font-family:monospace;color:var(--text)">S</kbd><span>Toggle sidebar</span>' +
+          '<kbd style="background:var(--bg);padding:2px 8px;border-radius:4px;font-family:monospace;color:var(--text)">L</kbd><span>GPS location</span>' +
+          '<kbd style="background:var(--bg);padding:2px 8px;border-radius:4px;font-family:monospace;color:var(--text)">?</kbd><span>This help</span>' +
+          '<kbd style="background:var(--bg);padding:2px 8px;border-radius:4px;font-family:monospace;color:var(--text)">Esc</kbd><span>Close</span>' +
+          '</div></div>';
+        modal.addEventListener('click', function(e) { if (e.target === modal) modal.remove(); });
+        document.body.appendChild(modal);
         break;
     }
   });
@@ -1501,6 +1524,39 @@
         msg += (i + 1) + '. ' + n.spot.name + ' (' + formatDistance(n.distance) + ')\n';
       });
       alert(msg);
+    });
+  }
+
+  // ---- EXPORT SPOTS ----
+  document.getElementById('btnExport').addEventListener('click', function() {
+    var csv = 'Name,Category,District,Severity,Lat,Lng,Source,Active Hours\n';
+    state.filteredSpots.forEach(function(s) {
+      var cat = getCategoryById(s.category);
+      csv += '"' + s.name.replace(/"/g, '""') + '","' + (cat ? cat.label : '') + '","' + s.district + '","' + s.severity + '",' + s.lat + ',' + s.lng + ',"' + s.source + '","' + s.activeHours + '"\n';
+    });
+    var blob = new Blob([csv], { type: 'text/csv' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'challan-spots-' + new Date().toISOString().split('T')[0] + '.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // ---- PWA INSTALL ----
+  var deferredPrompt;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var btn = document.getElementById('btnInstall');
+    if (btn) btn.style.display = '';
+  });
+  var installBtn = document.getElementById('btnInstall');
+  if (installBtn) {
+    installBtn.addEventListener('click', function() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function() { deferredPrompt = null; installBtn.style.display = 'none'; });
+      }
     });
   }
 

@@ -375,6 +375,7 @@
       flex: 1;
       overflow-y: auto;
       padding: 8px;
+      scroll-behavior: smooth;
     }
 
     .spot-list-container::-webkit-scrollbar { width: 4px; }
@@ -1214,6 +1215,7 @@
       #map { left: var(--sidebar-width); }
       .sidebar { transform: translateX(0); }
       .status-bar { left: var(--sidebar-width); }
+      .desktop-only { display: inline !important; }
     }
 
     /* ========== DISCLAIMER ========== */
@@ -1253,6 +1255,8 @@
       <button class="header-btn" id="btnSidebarToggle" title="Toggle Sidebar"><i class="fa-solid fa-bars"></i></button>
       <button class="header-btn" id="btnReport" title="Report a Spot"><i class="fa-solid fa-plus"></i></button>
       <button class="header-btn" id="btnNearby" title="Nearby Spots" style="position:relative"><i class="fa-solid fa-bell"></i><span id="nearbyBadge" style="display:none;position:absolute;top:-2px;right:-2px;background:#e94560;color:white;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:50%;line-height:16px;text-align:center">0</span></button>
+      <button class="header-btn" id="btnExport" title="Export Spots"><i class="fa-solid fa-download"></i></button>
+      <button class="header-btn" id="btnInstall" title="Install App" style="display:none;color:#4caf50"><i class="fa-solid fa-mobile-screen"></i></button>
       <button class="header-btn" id="btnSettings" title="Settings"><i class="fa-solid fa-gear"></i></button>
     </div>
   </header>
@@ -1406,6 +1410,9 @@
       <i class="fa-solid fa-location-dot"></i>
       <span id="nearestSpotText">No spot nearby</span>
     </div>
+    <div class="status-item" style="opacity:0.5;font-size:10px;cursor:pointer" onclick="document.dispatchEvent(new KeyboardEvent('keydown',{key:'?'}))">
+      <i class="fa-solid fa-keyboard"></i> <span style="display:none" class="desktop-only">Press ? for shortcuts</span>
+    </div>
   </div>
 
   <!-- Settings Panel -->
@@ -1507,7 +1514,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="js/data.js?v=13"></script>
-  <script src="js/app.js?v=13"></script>
+  <script src="js/data.js?v=14"></script>
+  <script src="js/app.js?v=14"></script>
 </body>
 </html>
