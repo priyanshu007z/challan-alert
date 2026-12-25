@@ -928,11 +928,13 @@
     document.getElementById('alertBanner').classList.add('show');
 
     if (state.settings.soundEnabled) {
-      playAlertSound();
-      speakAlert(cat.label + ' ahead. ' + spot.name + '. ' + formatDistance(distance) + ' away.');
+      playAlertSound(spot.severity);
+      speakAlert(cat.label + ' ahead. ' + spot.name + '. ' + formatDistance(distance) + ' away. ' + spot.severity + ' risk.');
     }
     if (state.settings.vibrationEnabled && navigator.vibrate) {
-      navigator.vibrate([200, 100, 200, 100, 200]);
+      var vibePattern = spot.severity === 'high' ? [300, 100, 300, 100, 300, 100, 300] :
+                        spot.severity === 'medium' ? [200, 100, 200, 100, 200] : [200, 100, 200];
+      navigator.vibrate(vibePattern);
     }
 
     sendNotification('Challan Zone Ahead!', cat.label + ' - ' + spot.name + ' (' + formatDistance(distance) + ')', 'alert-' + spot.id);
@@ -945,35 +947,49 @@
     state.currentAlert = null;
   }
 
-  function playAlertSound() {
+  function playAlertSound(severity) {
     try {
       if (!state.audioContext) {
         state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
       }
       var ctx = state.audioContext;
+      var t = ctx.currentTime;
 
-      var osc1 = ctx.createOscillator();
-      var gain1 = ctx.createGain();
-      osc1.connect(gain1);
-      gain1.connect(ctx.destination);
-      osc1.frequency.setValueAtTime(880, ctx.currentTime);
-      osc1.frequency.setValueAtTime(1100, ctx.currentTime + 0.1);
-      osc1.frequency.setValueAtTime(880, ctx.currentTime + 0.2);
-      gain1.gain.setValueAtTime(0.3, ctx.currentTime);
-      gain1.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
-      osc1.start(ctx.currentTime);
-      osc1.stop(ctx.currentTime + 0.5);
-
-      var osc2 = ctx.createOscillator();
-      var gain2 = ctx.createGain();
-      osc2.connect(gain2);
-      gain2.connect(ctx.destination);
-      osc2.frequency.setValueAtTime(1100, ctx.currentTime + 0.3);
-      osc2.frequency.setValueAtTime(880, ctx.currentTime + 0.4);
-      gain2.gain.setValueAtTime(0.3, ctx.currentTime + 0.3);
-      gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.7);
-      osc2.start(ctx.currentTime + 0.3);
-      osc2.stop(ctx.currentTime + 0.7);
+      if (severity === 'high') {
+        // Urgent triple-beep siren
+        for (var i = 0; i < 3; i++) {
+          var o = ctx.createOscillator();
+          var g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(1200, t + i * 0.25);
+          o.frequency.linearRampToValueAtTime(600, t + i * 0.25 + 0.15);
+          g.gain.setValueAtTime(0.3, t + i * 0.25);
+          g.gain.exponentialRampToValueAtTime(0.01, t + i * 0.25 + 0.2);
+          o.start(t + i * 0.25); o.stop(t + i * 0.25 + 0.2);
+        }
+      } else if (severity === 'medium') {
+        // Double-beep warning
+        for (var j = 0; j < 2; j++) {
+          var o2 = ctx.createOscillator();
+          var g2 = ctx.createGain();
+          o2.connect(g2); g2.connect(ctx.destination);
+          o2.frequency.setValueAtTime(880, t + j * 0.3);
+          o2.frequency.setValueAtTime(1100, t + j * 0.3 + 0.1);
+          g2.gain.setValueAtTime(0.25, t + j * 0.3);
+          g2.gain.exponentialRampToValueAtTime(0.01, t + j * 0.3 + 0.25);
+          o2.start(t + j * 0.3); o2.stop(t + j * 0.3 + 0.25);
+        }
+      } else {
+        // Gentle single beep
+        var o3 = ctx.createOscillator();
+        var g3 = ctx.createGain();
+        o3.connect(g3); g3.connect(ctx.destination);
+        o3.frequency.setValueAtTime(660, t);
+        g3.gain.setValueAtTime(0.15, t);
+        g3.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
+        o3.start(t); o3.stop(t + 0.4);
+      }
     } catch (e) {
       // Audio not available
     }
@@ -1431,6 +1447,94 @@
       if (el) el.textContent = votes[spotId];
     }
   };
+
+  // ---- KEYBOARD SHORTCUTS ----
+  document.addEventListener('keydown', function(e) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    switch(e.key) {
+      case '/': e.preventDefault(); var si = document.getElementById('searchInput'); if (si) si.focus(); break;
+      case 'h': document.getElementById('btnHeatmap').click(); break;
+      case 'd': document.getElementById('btnDriveMode').click(); break;
+      case 't': document.getElementById('btnTheme').click(); break;
+      case 's': document.getElementById('btnSidebarToggle').click(); break;
+      case 'l': document.getElementById('btnGPS').click(); break;
+      case 'Escape':
+        document.getElementById('sidebar').classList.remove('open');
+        hideAlert();
+        break;
+    }
+  });
+
+  // ---- NEARBY BADGE ----
+  function updateNearbyBadge() {
+    if (!state.userPosition) return;
+    var count = 0;
+    CHALLAN_SPOTS.forEach(function(s) {
+      var d = getDistance(state.userPosition.lat, state.userPosition.lng, s.lat, s.lng);
+      if (d <= 2000) count++;
+    });
+    var badge = document.getElementById('nearbyBadge');
+    if (badge) {
+      if (count > 0) { badge.style.display = 'block'; badge.textContent = count; }
+      else badge.style.display = 'none';
+    }
+  }
+  setInterval(updateNearbyBadge, 5000);
+
+  // ---- NEARBY BUTTON ----
+  var nearbyBtn = document.getElementById('btnNearby');
+  if (nearbyBtn) {
+    nearbyBtn.addEventListener('click', function() {
+      if (!state.userPosition) {
+        alert('Enable GPS to see nearby spots');
+        return;
+      }
+      var nearSpots = [];
+      CHALLAN_SPOTS.forEach(function(s) {
+        var d = getDistance(state.userPosition.lat, state.userPosition.lng, s.lat, s.lng);
+        if (d <= 5000) nearSpots.push({ spot: s, distance: d });
+      });
+      nearSpots.sort(function(a, b) { return a.distance - b.distance; });
+      if (nearSpots.length === 0) { alert('No challan spots within 5km'); return; }
+      var msg = 'Spots within 5km:\n\n';
+      nearSpots.slice(0, 10).forEach(function(n, i) {
+        msg += (i + 1) + '. ' + n.spot.name + ' (' + formatDistance(n.distance) + ')\n';
+      });
+      alert(msg);
+    });
+  }
+
+  // ---- SWIPE TO CLOSE SIDEBAR (MOBILE) ----
+  (function() {
+    var sidebar = document.getElementById('sidebar');
+    if (!sidebar) return;
+    var startX = 0;
+    var startY = 0;
+    sidebar.addEventListener('touchstart', function(e) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    sidebar.addEventListener('touchend', function(e) {
+      var dx = e.changedTouches[0].clientX - startX;
+      var dy = e.changedTouches[0].clientY - startY;
+      if (dx < -80 && Math.abs(dy) < 60) {
+        sidebar.classList.remove('open');
+      }
+    }, { passive: true });
+  })();
+
+  // ---- PERFORMANCE: LAZY LOAD SPOT LIST ----
+  var spotListObserver;
+  if ('IntersectionObserver' in window) {
+    spotListObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+  }
 
   // ---- START ----
   if (document.readyState === 'loading') {

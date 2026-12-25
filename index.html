@@ -1182,6 +1182,9 @@
         top: 56px;
         height: calc(100vh - 56px - 48px);
         transform: translateX(-100vw);
+        will-change: transform;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
       }
 
       .sidebar.open { transform: translateX(0); }
@@ -1196,11 +1199,14 @@
 
       .map-controls { right: 12px; top: 68px; }
 
-      .map-ctrl-btn { width: 40px; height: 40px; font-size: 14px; }
+      .map-ctrl-btn { width: 44px; height: 44px; font-size: 15px; }
 
       .alert-banner { top: 56px; border-radius: 0; }
 
       .status-bar { font-size: 11px; gap: 10px; }
+
+      .popup-actions { flex-wrap: wrap; }
+      .popup-btn { font-size: 11px; padding: 6px 10px; }
     }
 
     @media (min-width: 769px) {
@@ -1246,6 +1252,7 @@
     <div class="header-actions">
       <button class="header-btn" id="btnSidebarToggle" title="Toggle Sidebar"><i class="fa-solid fa-bars"></i></button>
       <button class="header-btn" id="btnReport" title="Report a Spot"><i class="fa-solid fa-plus"></i></button>
+      <button class="header-btn" id="btnNearby" title="Nearby Spots" style="position:relative"><i class="fa-solid fa-bell"></i><span id="nearbyBadge" style="display:none;position:absolute;top:-2px;right:-2px;background:#e94560;color:white;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:50%;line-height:16px;text-align:center">0</span></button>
       <button class="header-btn" id="btnSettings" title="Settings"><i class="fa-solid fa-gear"></i></button>
     </div>
   </header>
@@ -1500,7 +1507,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="js/data.js?v=12"></script>
-  <script src="js/app.js?v=12"></script>
+  <script src="js/data.js?v=13"></script>
+  <script src="js/app.js?v=13"></script>
 </body>
 </html>
