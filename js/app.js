@@ -35,7 +35,9 @@
     filteredSpots: [],
     tileLayer: null,
     satelliteTileLayer: null,
-    audioContext: null
+    audioContext: null,
+    heatLayer: null,
+    routeLine: null
   };
 
   function isAiSpot(spot) {
@@ -59,6 +61,7 @@
     initReport();
     initDriveMode();
     initGPS();
+    initRouteChecker();
     updateSpotList();
 
     setTimeout(() => {
@@ -115,10 +118,17 @@
       var cat = getCategoryById(spot.category);
       if (!cat) return;
 
+      var pulseRing = spot.severity === 'high'
+        ? '<div class="marker-pulse" style="position:absolute;width:40px;height:40px;border-radius:50%;border:2px solid ' + cat.color + ';animation:markerPulse 2s ease-out infinite;top:-5px;left:-5px"></div>'
+        : '';
+      var aiDot = isAiSpot(spot)
+        ? '<div style="position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:#4285f4;border-radius:50%;border:1px solid #1a1f2e"></div>'
+        : '';
       var icon = L.divIcon({
         className: 'custom-marker-wrapper',
-        html: '<div class="custom-marker" style="width:30px;height:30px;background:' + cat.color + '">' +
-              '<i class="fa-solid ' + cat.icon + '" style="font-size:12px;color:white"></i></div>',
+        html: '<div style="position:relative">' + pulseRing +
+              '<div class="custom-marker" style="width:30px;height:30px;background:' + cat.color + '">' +
+              '<i class="fa-solid ' + cat.icon + '" style="font-size:12px;color:white"></i></div>' + aiDot + '</div>',
         iconSize: [30, 30],
         iconAnchor: [15, 15],
         popupAnchor: [0, -15]
@@ -178,10 +188,17 @@
         (spot.verified ? '<span style="color:#4caf50;font-size:11px"><i class="fa-solid fa-circle-check"></i> Verified</span>' : '<span style="color:#f9a825;font-size:11px"><i class="fa-solid fa-circle-question"></i> Unverified</span>') +
       '</div>' +
       distanceText +
+      '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px">' +
+        '<span style="color:var(--text-secondary)">Helpful?</span>' +
+        '<button onclick="window.challanApp.upvoteSpot(\'' + spot.id + '\')" style="background:rgba(76,175,80,0.1);border:1px solid rgba(76,175,80,0.3);border-radius:12px;padding:2px 10px;color:#4caf50;cursor:pointer;font-size:12px"><i class="fa-solid fa-thumbs-up"></i> <span id="votes-' + spot.id + '">' + (JSON.parse(localStorage.getItem('spotVotes') || '{}')[spot.id] || 0) + '</span></button>' +
+        '<button onclick="window.challanApp.downvoteSpot(\'' + spot.id + '\')" style="background:rgba(244,67,54,0.1);border:1px solid rgba(244,67,54,0.3);border-radius:12px;padding:2px 10px;color:#f44336;cursor:pointer;font-size:12px"><i class="fa-solid fa-thumbs-down"></i></button>' +
+      '</div>' +
       '<div class="popup-actions">' +
         '<a class="popup-btn primary" href="' + googleMapsNavUrl + '" target="_blank" rel="noopener"><i class="fa-solid fa-diamond-turn-right"></i> Navigate</a>' +
         '<a class="popup-btn" href="' + googleMapsViewUrl + '" target="_blank" rel="noopener" style="color:#4285f4;border-color:#4285f4"><i class="fa-brands fa-google"></i> Maps</a>' +
         '<button class="popup-btn" onclick="window.challanApp.shareSpot(\'' + spot.id + '\')"><i class="fa-solid fa-share-nodes"></i> Share</button>' +
+        '<button class="popup-btn" onclick="window.challanApp.shareWhatsApp(\'' + spot.id + '\')" style="background:rgba(37,211,102,0.15);color:#25d366;min-width:auto;padding:6px 10px"><i class="fa-brands fa-whatsapp"></i></button>' +
+        '<button class="popup-btn" onclick="window.challanApp.shareTelegram(\'' + spot.id + '\')" style="background:rgba(0,136,204,0.15);color:#0088cc;min-width:auto;padding:6px 10px"><i class="fa-brands fa-telegram"></i></button>' +
       '</div>' +
     '</div>';
   }
@@ -330,6 +347,79 @@
         else statusEl.textContent = 'Expert level';
       }
     }
+
+    // Quick stats
+    var st = document.getElementById('statTotal');
+    if (st) st.textContent = CHALLAN_SPOTS.length;
+    var sd = document.getElementById('statDistricts');
+    if (sd) {
+      var distSet = new Set();
+      CHALLAN_SPOTS.forEach(function(s) { distSet.add(s.district); });
+      sd.textContent = distSet.size;
+    }
+    var sh = document.getElementById('statHigh');
+    if (sh) sh.textContent = CHALLAN_SPOTS.filter(function(s) { return s.severity === 'high'; }).length;
+  }
+
+  function initRouteChecker() {
+    var btn = document.getElementById('btnCheckRoute');
+    if (!btn) return;
+    btn.addEventListener('click', function() {
+      var from = document.getElementById('routeFrom').value.trim();
+      var to = document.getElementById('routeTo').value.trim();
+      var results = document.getElementById('routeResults');
+      if (!from || !to) { results.style.display = 'block'; results.innerHTML = '<span style="color:var(--accent)">Enter both locations</span>'; return; }
+      results.style.display = 'block';
+      results.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking route...';
+      btn.disabled = true;
+      Promise.all([geocodePlace(from), geocodePlace(to)]).then(function(coords) {
+        btn.disabled = false;
+        if (!coords[0] || !coords[1]) { results.innerHTML = '<span style="color:var(--accent)">Could not find location</span>'; return; }
+        var spotsOnRoute = findSpotsAlongRoute(coords[0], coords[1], 5);
+        if (state.routeLine) { state.map.removeLayer(state.routeLine); }
+        state.routeLine = L.polyline([coords[0], coords[1]], { color: '#ff9800', weight: 3, dashArray: '10,8', opacity: 0.7 }).addTo(state.map);
+        state.map.fitBounds(state.routeLine.getBounds(), { padding: [40, 40] });
+        if (spotsOnRoute.length === 0) {
+          results.innerHTML = '<div style="color:#4caf50"><i class="fa-solid fa-check-circle"></i> No challan spots found along this route!</div>';
+        } else {
+          var html = '<div style="color:var(--accent);font-weight:600;margin-bottom:4px"><i class="fa-solid fa-triangle-exclamation"></i> ' + spotsOnRoute.length + ' spots along route</div>';
+          spotsOnRoute.slice(0, 10).forEach(function(s) {
+            var cat = getCategoryById(s.category);
+            html += '<div style="padding:4px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px">' +
+              '<div style="width:6px;height:6px;border-radius:50%;background:' + (cat ? cat.color : '#888') + '"></div>' +
+              '<span>' + s.name + '</span>' +
+              '<span style="margin-left:auto;font-size:10px;color:var(--text-muted)">' + s.severity + '</span></div>';
+          });
+          if (spotsOnRoute.length > 10) html += '<div style="color:var(--text-muted);font-size:11px;margin-top:4px">+ ' + (spotsOnRoute.length - 10) + ' more</div>';
+          results.innerHTML = html;
+        }
+      }).catch(function() { btn.disabled = false; results.innerHTML = '<span style="color:var(--accent)">Search failed</span>'; });
+    });
+  }
+
+  function geocodePlace(query) {
+    return fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(query) + '&countrycodes=in&limit=1')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.length > 0) return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+        return null;
+      });
+  }
+
+  function findSpotsAlongRoute(from, to, corridorKm) {
+    return CHALLAN_SPOTS.filter(function(spot) {
+      var d = pointToLineDistance(spot.lat, spot.lng, from[0], from[1], to[0], to[1]);
+      return d <= corridorKm;
+    });
+  }
+
+  function pointToLineDistance(px, py, x1, y1, x2, y2) {
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)));
+    var nearX = x1 + t * dx;
+    var nearY = y1 + t * dy;
+    return getDistance(px, py, nearX, nearY) / 1000;
   }
 
   function updateSpotList() {
@@ -358,6 +448,7 @@
             '<div class="spot-card-title">' + spot.name + '</div>' +
             '<div class="spot-card-meta">' +
               '<span class="spot-card-badge ' + severityClass + '">' + spot.severity + '</span>' +
+              (isAiSpot(spot) ? '<span style="color:#4285f4;font-size:9px"><i class="fa-solid fa-robot"></i></span>' : '') +
               '<span class="spot-card-district">' + spot.district + '</span>' +
               (distText ? '<span class="spot-card-distance"><i class="fa-solid fa-location-arrow"></i> ' + distText + '</span>' : '') +
             '</div>' +
@@ -413,6 +504,48 @@
         document.exitFullscreen();
       }
     });
+
+    // Heatmap toggle
+    document.getElementById('btnHeatmap').addEventListener('click', function() {
+      if (state.heatLayer) {
+        state.map.removeLayer(state.heatLayer);
+        state.heatLayer = null;
+        this.style.color = '';
+        this.style.background = '';
+        state.markerCluster.addTo(state.map);
+      } else {
+        var heatData = [];
+        state.filteredSpots.forEach(function(s) {
+          var intensity = s.severity === 'high' ? 1.0 : s.severity === 'medium' ? 0.6 : 0.3;
+          heatData.push([s.lat, s.lng, intensity]);
+        });
+        state.heatLayer = L.heatLayer(heatData, {
+          radius: 25,
+          blur: 20,
+          maxZoom: 15,
+          max: 1.0,
+          gradient: {0.2: '#2196f3', 0.4: '#4caf50', 0.6: '#ffeb3b', 0.8: '#ff9800', 1.0: '#f44336'}
+        }).addTo(state.map);
+        this.style.color = '#f44336';
+        this.style.background = 'rgba(244,67,54,0.15)';
+        state.map.removeLayer(state.markerCluster);
+      }
+    });
+
+    // Theme toggle
+    document.getElementById('btnTheme').addEventListener('click', function() {
+      var html = document.documentElement;
+      var isLight = html.getAttribute('data-theme') === 'light';
+      html.setAttribute('data-theme', isLight ? 'dark' : 'light');
+      localStorage.setItem('theme', isLight ? 'dark' : 'light');
+      this.innerHTML = isLight ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+    });
+    // Restore saved theme
+    var savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.getElementById('btnTheme').innerHTML = '<i class="fa-solid fa-moon"></i>';
+    }
 
     document.getElementById('btnSidebarToggle').addEventListener('click', function() {
       var sidebar = document.getElementById('sidebar');
@@ -1267,6 +1400,35 @@
       }).catch(function() {
         prompt('Copy coordinates:', text);
       });
+    },
+    shareWhatsApp: function(spotId) {
+      var spot = CHALLAN_SPOTS.find(function(s) { return s.id === spotId; });
+      if (!spot) return;
+      var text = 'Challan Alert: ' + spot.name + ' (' + getCategoryById(spot.category).label + ')\n' +
+                 'Location: https://www.google.com/maps?q=' + spot.lat + ',' + spot.lng + '\n' +
+                 'Check all spots: https://priyanshu007z.github.io/challan-alert/';
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    },
+    shareTelegram: function(spotId) {
+      var spot = CHALLAN_SPOTS.find(function(s) { return s.id === spotId; });
+      if (!spot) return;
+      var text = 'Challan Alert: ' + spot.name + ' (' + getCategoryById(spot.category).label + ')';
+      var url = 'https://www.google.com/maps?q=' + spot.lat + ',' + spot.lng;
+      window.open('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank');
+    },
+    upvoteSpot: function(spotId) {
+      var votes = JSON.parse(localStorage.getItem('spotVotes') || '{}');
+      votes[spotId] = (votes[spotId] || 0) + 1;
+      localStorage.setItem('spotVotes', JSON.stringify(votes));
+      var el = document.getElementById('votes-' + spotId);
+      if (el) el.textContent = votes[spotId];
+    },
+    downvoteSpot: function(spotId) {
+      var votes = JSON.parse(localStorage.getItem('spotVotes') || '{}');
+      votes[spotId] = (votes[spotId] || 0) - 1;
+      localStorage.setItem('spotVotes', JSON.stringify(votes));
+      var el = document.getElementById('votes-' + spotId);
+      if (el) el.textContent = votes[spotId];
     }
   };
 
