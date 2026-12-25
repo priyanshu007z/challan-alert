@@ -1,0 +1,35 @@
+{
+  "packageId": "com.challanalert.app",
+  "host": "priyanshu007z.github.io",
+  "name": "Challan Alert",
+  "launcherName": "Challan Alert",
+  "display": "standalone",
+  "themeColor": "#e94560",
+  "navigationColor": "#0f0f23",
+  "navigationColorDark": "#0f0f23",
+  "navigationDividerColor": "#1a1a2e",
+  "navigationDividerColorDark": "#1a1a2e",
+  "backgroundColor": "#0f0f23",
+  "enableNotifications": true,
+  "startUrl": "/challan-alert/",
+  "iconUrl": "",
+  "maskableIconUrl": "",
+  "shortcuts": [
+    {
+      "name": "Start Driving Mode",
+      "shortName": "Drive",
+      "url": "/challan-alert/?mode=drive",
+      "chosenIconUrl": ""
+    }
+  ],
+  "signingKey": {
+    "path": "android.keystore",
+    "alias": "android"
+  },
+  "appVersionCode": 1,
+  "appVersionName": "3.0.0",
+  "splashScreenFadeOutDuration": 300,
+  "enableSiteSettingsShortcut": true,
+  "orientation": "default",
+  "fingerprints": []
+}

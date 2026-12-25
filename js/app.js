@@ -126,6 +126,13 @@
     if (lt) lt.textContent = 'Loaded ' + CHALLAN_SPOTS.length + ' challan spots across ' + Object.keys(DISTRICTS).length + ' districts';
     setTimeout(() => {
       document.getElementById('loadingScreen').classList.add('hidden');
+      // Handle URL parameters (for Android app shortcuts)
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'drive') {
+        setTimeout(function() { document.getElementById('btnDriveMode').click(); }, 500);
+      } else if (params.get('mode') === 'report') {
+        setTimeout(function() { document.getElementById('btnReport').click(); }, 500);
+      }
     }, 1200);
   }
 
@@ -384,22 +391,125 @@
 
   // ---- SIDEBAR ----
   function initSidebar() {
-    var chipsHtml = '<div class="district-chip active" data-district="all">All</div>';
+    // ---- COLLAPSIBLE SECTIONS ----
+    document.querySelectorAll('.sidebar-section h3').forEach(function(h3) {
+      h3.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+      });
+    });
+
+    // ---- DISTRICT DROPDOWN ----
+    var ddBtn = document.getElementById('districtDropdownBtn');
+    var ddPanel = document.getElementById('districtDropdownPanel');
+    var ddList = document.getElementById('districtDropdownList');
+    var ddSearch = document.getElementById('districtSearchInput');
+    var ddLabel = document.getElementById('districtBtnLabel');
+    var ddTags = document.getElementById('districtSelectedTags');
+
+    var districtData = [];
     Object.keys(DISTRICTS).forEach(function(key) {
       var d = DISTRICTS[key];
-      chipsHtml += '<div class="district-chip active" data-district="' + d.id + '">' + d.label + '</div>';
+      var count = CHALLAN_SPOTS.filter(function(s) { return s.district === d.id; }).length;
+      districtData.push({ id: d.id, label: d.label, count: count });
     });
-    document.getElementById('districtChips').innerHTML = chipsHtml;
+    districtData.sort(function(a, b) { return b.count - a.count; });
+
+    function renderDistrictList(filter) {
+      var html = '';
+      districtData.forEach(function(d) {
+        if (filter && !d.label.toLowerCase().includes(filter.toLowerCase())) return;
+        var sel = state.activeDistricts.has(d.id) ? ' selected' : '';
+        html += '<div class="district-dropdown-item' + sel + '" data-id="' + d.id + '">' +
+          '<div class="dd-check"><i class="fa-solid fa-check"></i></div>' +
+          '<span>' + d.label + '</span>' +
+          '<span class="dd-count">' + d.count + '</span></div>';
+      });
+      ddList.innerHTML = html;
+      ddList.querySelectorAll('.district-dropdown-item').forEach(function(item) {
+        item.addEventListener('click', function() {
+          var id = this.dataset.id;
+          this.classList.toggle('selected');
+          if (this.classList.contains('selected')) {
+            state.activeDistricts.add(id);
+          } else {
+            state.activeDistricts.delete(id);
+          }
+          updateDistrictLabel();
+          filterAndShowMarkers();
+        });
+      });
+    }
+
+    function updateDistrictLabel() {
+      var total = Object.keys(DISTRICTS).length;
+      var active = state.activeDistricts.size;
+      if (active === total || active === 0) {
+        ddLabel.innerHTML = '<i class="fa-solid fa-map-location-dot" style="margin-right:6px;opacity:0.5"></i>All ' + total + ' districts';
+      } else if (active <= 3) {
+        var names = [];
+        state.activeDistricts.forEach(function(id) {
+          var d = districtData.find(function(x) { return x.id === id; });
+          if (d) names.push(d.label);
+        });
+        ddLabel.innerHTML = '<i class="fa-solid fa-map-location-dot" style="margin-right:6px;opacity:0.5"></i>' + names.join(', ');
+      } else {
+        ddLabel.innerHTML = '<i class="fa-solid fa-map-location-dot" style="margin-right:6px;opacity:0.5"></i>' + active + ' of ' + total + ' districts';
+      }
+
+      // Render selected tags (only when < all selected)
+      if (active < total && active > 0 && active <= 8) {
+        var tagsHtml = '';
+        state.activeDistricts.forEach(function(id) {
+          var d = districtData.find(function(x) { return x.id === id; });
+          if (d) {
+            tagsHtml += '<span class="district-selected-tag">' + d.label +
+              ' <span class="tag-remove" onclick="window.challanApp.removeDistrict(\'' + id + '\')">&times;</span></span>';
+          }
+        });
+        ddTags.innerHTML = tagsHtml;
+      } else {
+        ddTags.innerHTML = '';
+      }
+    }
+
+    renderDistrictList('');
+    updateDistrictLabel();
+
+    ddBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      ddPanel.classList.toggle('open');
+      if (ddPanel.classList.contains('open')) ddSearch.focus();
+    });
+
+    ddSearch.addEventListener('input', function() {
+      renderDistrictList(this.value);
+    });
+
+    document.getElementById('distSelectAll').addEventListener('click', function() {
+      Object.keys(DISTRICTS).forEach(function(k) { state.activeDistricts.add(DISTRICTS[k].id); });
+      renderDistrictList(ddSearch.value);
+      updateDistrictLabel();
+      filterAndShowMarkers();
+    });
+
+    document.getElementById('distSelectNone').addEventListener('click', function() {
+      state.activeDistricts.clear();
+      renderDistrictList(ddSearch.value);
+      updateDistrictLabel();
+      filterAndShowMarkers();
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('#districtDropdown')) ddPanel.classList.remove('open');
+    });
 
     // District jump dropdown
     var jumpSelect = document.getElementById('districtJump');
     if (jumpSelect) {
-      Object.keys(DISTRICTS).forEach(function(key) {
-        var d = DISTRICTS[key];
-        var spotCount = CHALLAN_SPOTS.filter(function(s) { return s.district === d.id; }).length;
+      districtData.forEach(function(d) {
         var opt = document.createElement('option');
         opt.value = d.id;
-        opt.textContent = d.label + ' (' + spotCount + ' spots)';
+        opt.textContent = d.label + ' (' + d.count + ' spots)';
         jumpSelect.appendChild(opt);
       });
       jumpSelect.addEventListener('change', function() {
@@ -425,38 +535,6 @@
       '</div>';
     });
     document.getElementById('categoryFilters').innerHTML = filtersHtml;
-
-    document.querySelectorAll('.district-chip').forEach(function(chip) {
-      chip.addEventListener('click', function() {
-        var district = this.dataset.district;
-        if (district === 'all') {
-          var allActive = this.classList.contains('active');
-          document.querySelectorAll('.district-chip').forEach(function(c) {
-            if (allActive) c.classList.remove('active');
-            else c.classList.add('active');
-          });
-          if (allActive) {
-            state.activeDistricts.clear();
-          } else {
-            Object.keys(DISTRICTS).forEach(function(k) { state.activeDistricts.add(DISTRICTS[k].id); });
-          }
-        } else {
-          this.classList.toggle('active');
-          if (this.classList.contains('active')) {
-            state.activeDistricts.add(district);
-          } else {
-            state.activeDistricts.delete(district);
-          }
-          var allChip = document.querySelector('.district-chip[data-district="all"]');
-          if (state.activeDistricts.size === Object.keys(DISTRICTS).length) {
-            allChip.classList.add('active');
-          } else {
-            allChip.classList.remove('active');
-          }
-        }
-        filterAndShowMarkers();
-      });
-    });
 
     document.querySelectorAll('.category-filter').forEach(function(filter) {
       filter.addEventListener('click', function() {
@@ -2164,6 +2242,31 @@
     },
     confirmActive: function(spotId) {
       confirmSpotActive(spotId);
+    },
+    removeDistrict: function(distId) {
+      state.activeDistricts.delete(distId);
+      var ddSearch = document.getElementById('districtSearchInput');
+      var ddList = document.getElementById('districtDropdownList');
+      if (ddList) {
+        ddList.querySelectorAll('.district-dropdown-item').forEach(function(item) {
+          if (item.dataset.id === distId) item.classList.remove('selected');
+        });
+      }
+      // Re-trigger label and filter update
+      var total = Object.keys(DISTRICTS).length;
+      var active = state.activeDistricts.size;
+      var ddLabel = document.getElementById('districtBtnLabel');
+      if (ddLabel) {
+        if (active === total) ddLabel.innerHTML = '<i class="fa-solid fa-map-location-dot" style="margin-right:6px;opacity:0.5"></i>All ' + total + ' districts';
+        else if (active === 0) ddLabel.innerHTML = '<i class="fa-solid fa-map-location-dot" style="margin-right:6px;opacity:0.5"></i>No districts selected';
+        else ddLabel.innerHTML = '<i class="fa-solid fa-map-location-dot" style="margin-right:6px;opacity:0.5"></i>' + active + ' of ' + total + ' districts';
+      }
+      var ddTags = document.getElementById('districtSelectedTags');
+      if (ddTags) {
+        var tag = ddTags.querySelector('[onclick*="' + distId + '"]');
+        if (tag && tag.parentElement) tag.parentElement.remove();
+      }
+      filterAndShowMarkers();
     }
   };
 

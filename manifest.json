@@ -1,21 +1,45 @@
 {
   "name": "Challan Alert - Traffic Safety Map",
   "short_name": "Challan Alert",
-  "description": "Real-time traffic challan spot awareness map for Varanasi & neighboring districts",
+  "description": "Real-time traffic challan spot awareness for all of Uttar Pradesh. Find speed cameras, red light cameras, police checkpoints, hidden cameras near you. GPS alerts while driving.",
   "start_url": "/challan-alert/",
   "display": "standalone",
-  "background_color": "#1a1a2e",
+  "background_color": "#0f0f23",
   "theme_color": "#e94560",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23e94560'/><text x='50' y='65' font-size='45' text-anchor='middle' fill='white'>⚠</text></svg>",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%23e94560'/><circle cx='256' cy='220' r='120' fill='none' stroke='white' stroke-width='24'/><path d='M256 140v80l50 50' stroke='white' stroke-width='20' stroke-linecap='round' fill='none'/><circle cx='256' cy='220' r='16' fill='white'/><path d='M180 380h152l20-40H160z' fill='white' opacity='0.9'/><rect x='216' y='380' width='80' height='30' rx='8' fill='white' opacity='0.7'/></svg>",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ],
-  "categories": ["navigation", "utilities"],
+  "categories": ["navigation", "utilities", "travel"],
   "lang": "en",
-  "scope": "/challan-alert/"
+  "scope": "/challan-alert/",
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Start Driving Mode",
+      "short_name": "Drive",
+      "url": "/challan-alert/?mode=drive",
+      "icons": [{"src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><circle cx='48' cy='48' r='44' fill='%234caf50'/><text x='48' y='60' font-size='40' text-anchor='middle' fill='white'>🚗</text></svg>", "sizes": "96x96"}]
+    },
+    {
+      "name": "Report a Spot",
+      "short_name": "Report",
+      "url": "/challan-alert/?mode=report",
+      "icons": [{"src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><circle cx='48' cy='48' r='44' fill='%23ff9800'/><text x='48' y='60' font-size='40' text-anchor='middle' fill='white'>➕</text></svg>", "sizes": "96x96"}]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 844'><rect width='390' height='844' fill='%230f0f23'/><rect y='0' width='390' height='48' fill='%231a1a2e'/><text x='16' y='32' font-size='16' fill='%23e94560' font-weight='bold'>ChallanAlert</text><rect y='48' width='390' height='796' fill='%23263238' opacity='0.5'/><text x='195' y='400' text-anchor='middle' font-size='20' fill='white'>Map View</text></svg>",
+      "sizes": "390x844",
+      "type": "image/svg+xml",
+      "form_factor": "narrow",
+      "label": "Traffic challan spots map with GPS alerts"
+    }
+  ]
 }

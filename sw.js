@@ -1,4 +1,4 @@
-var CACHE_NAME = 'challan-alert-v9';
+var CACHE_NAME = 'challan-alert-v10';
 var URLS_TO_CACHE = [
   '/challan-alert/',
   '/challan-alert/index.html',

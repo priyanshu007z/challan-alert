@@ -290,46 +290,178 @@
     }
 
     .sidebar-section {
-      padding: 16px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
     }
 
     .sidebar-section h3 {
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.2px;
       color: var(--text-muted);
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       font-weight: 600;
-    }
-
-    /* ========== DISTRICT SELECTOR ========== */
-    .district-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .district-chip {
-      padding: 5px 12px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.04);
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 500;
       cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
     }
 
-    .district-chip:hover { border-color: var(--accent); color: var(--text); }
+    .sidebar-section h3::after {
+      content: '\f078';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      font-size: 8px;
+      transition: transform 0.2s;
+      opacity: 0.5;
+    }
 
-    .district-chip.active {
+    .sidebar-section.collapsed h3::after {
+      transform: rotate(-90deg);
+    }
+
+    .sidebar-section.collapsed .section-body {
+      display: none;
+    }
+
+    .section-body {
+      animation: slideUp 0.2s ease-out;
+    }
+
+    /* ========== DISTRICT SELECTOR (Compact Dropdown) ========== */
+    .district-dropdown {
+      position: relative;
+    }
+
+    .district-dropdown-btn {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+
+    .district-dropdown-btn:hover { border-color: var(--accent); }
+
+    .district-dropdown-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      z-index: 50;
+      max-height: 240px;
+      overflow: hidden;
+      flex-direction: column;
+    }
+
+    .district-dropdown-panel.open { display: flex; }
+
+    .district-dropdown-search {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .district-dropdown-search input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      color: var(--text);
+      font-size: 11px;
+      outline: none;
+    }
+
+    .district-dropdown-list {
+      overflow-y: auto;
+      flex: 1;
+      max-height: 190px;
+    }
+
+    .district-dropdown-list::-webkit-scrollbar { width: 3px; }
+    .district-dropdown-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    .district-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.15s;
+    }
+
+    .district-dropdown-item:hover { background: rgba(255,255,255,0.05); }
+
+    .district-dropdown-item .dd-check {
+      width: 16px; height: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .district-dropdown-item.selected .dd-check {
       background: var(--accent);
       border-color: var(--accent);
       color: white;
     }
+
+    .district-dropdown-item .dd-count {
+      margin-left: auto;
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.05);
+      padding: 1px 6px;
+      border-radius: 8px;
+    }
+
+    .district-selected-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .district-selected-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: rgba(233,69,96,0.15);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .district-selected-tag .tag-remove {
+      cursor: pointer;
+      opacity: 0.6;
+      font-size: 9px;
+    }
+
+    .district-selected-tag .tag-remove:hover { opacity: 1; }
+
+    /* Legacy chip styles for other uses */
+    .district-chips { display: none; }
 
     /* ========== CATEGORY FILTERS ========== */
     .category-filters {
@@ -1265,12 +1397,19 @@
     }
 
     /* ========== RESPONSIVE ========== */
+    /* ========== MOBILE (< 768px) ========== */
     @media (max-width: 768px) {
       :root { --sidebar-width: 100vw; }
 
+      .header { height: 48px; padding: 0 10px; }
+      .header-logo { font-size: 15px; }
+      .header-logo .logo-icon { width: 28px; height: 28px; font-size: 13px; }
+      .header-btn { width: 32px; height: 32px; font-size: 13px; }
+      .header-actions { gap: 4px; }
+
       .sidebar {
-        top: 56px;
-        height: calc(100vh - 56px - 48px);
+        top: 48px;
+        height: calc(100vh - 48px - 44px);
         transform: translateX(-100vw);
         will-change: transform;
         -webkit-overflow-scrolling: touch;
@@ -1279,32 +1418,64 @@
 
       .sidebar.open { transform: translateX(0); }
 
+      .sidebar-section { padding: 8px 12px; }
+      .sidebar-section h3 { font-size: 10px; margin-bottom: 6px; }
+
       .header-center { display: none; }
 
       .search-mobile {
         display: block;
-        padding: 12px;
+        padding: 8px 12px;
         border-bottom: 1px solid var(--border);
       }
 
-      .map-controls { right: 12px; top: 68px; }
+      .map-controls { right: 10px; top: 56px; gap: 6px; }
+      .map-ctrl-btn { width: 38px; height: 38px; font-size: 14px; border-radius: 10px; }
 
-      .map-ctrl-btn { width: 44px; height: 44px; font-size: 15px; }
+      .alert-banner { top: 48px; border-radius: 0; padding: 8px 16px; font-size: 12px; }
 
-      .alert-banner { top: 56px; border-radius: 0; }
+      .status-bar { height: 44px; font-size: 10px; gap: 8px; padding: 0 10px; }
 
-      .status-bar { font-size: 11px; gap: 10px; }
+      .popup-actions { flex-wrap: wrap; gap: 4px; }
+      .popup-btn { font-size: 10px; padding: 5px 8px; }
 
-      .popup-actions { flex-wrap: wrap; }
-      .popup-btn { font-size: 11px; padding: 6px 10px; }
+      .leaflet-popup-content { width: 260px !important; }
+      .popup-inner { padding: 12px; }
+      .popup-title { font-size: 13px; }
+      .popup-desc { font-size: 11px; margin-bottom: 8px; }
+
+      .spot-card { padding: 8px 10px; margin-bottom: 4px; }
+      .spot-card-icon { width: 26px; height: 26px; font-size: 11px; }
+      .spot-card-title { font-size: 12px; }
+      .spot-card-header { gap: 8px; margin-bottom: 4px; }
+
+      #mapLegend { bottom: 50px; right: 10px; max-width: 150px; }
     }
 
-    @media (min-width: 769px) {
+    /* ========== TABLET (769px - 1024px) ========== */
+    @media (min-width: 769px) and (max-width: 1024px) {
+      :root { --sidebar-width: 300px; }
+      .search-mobile { display: none; }
+      #map { left: var(--sidebar-width); }
+      .sidebar { transform: translateX(0); }
+      .status-bar { left: var(--sidebar-width); }
+      .sidebar-section { padding: 8px 12px; }
+      .sidebar-section h3 { font-size: 10px; }
+    }
+
+    /* ========== DESKTOP (> 1024px) ========== */
+    @media (min-width: 1025px) {
+      :root { --sidebar-width: 360px; }
       .search-mobile { display: none; }
       #map { left: var(--sidebar-width); }
       .sidebar { transform: translateX(0); }
       .status-bar { left: var(--sidebar-width); }
       .desktop-only { display: inline !important; }
+    }
+
+    /* ========== WIDE DESKTOP (> 1440px) ========== */
+    @media (min-width: 1441px) {
+      :root { --sidebar-width: 400px; }
     }
 
     /* ========== DISCLAIMER ========== */
@@ -1384,26 +1555,44 @@
     </div>
 
     <!-- District Selector -->
-    <div class="sidebar-section">
+    <div class="sidebar-section" id="districtSection">
       <h3 data-i18n="districts">Districts</h3>
-      <div style="margin-bottom:8px">
-        <select id="districtJump" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;cursor:pointer">
+      <div class="section-body">
+        <div class="district-dropdown" id="districtDropdown">
+          <button class="district-dropdown-btn" id="districtDropdownBtn" type="button">
+            <span id="districtBtnLabel"><i class="fa-solid fa-map-location-dot" style="margin-right:6px;opacity:0.5"></i>All districts selected</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:10px;opacity:0.5"></i>
+          </button>
+          <div class="district-dropdown-panel" id="districtDropdownPanel">
+            <div class="district-dropdown-search">
+              <input type="text" id="districtSearchInput" placeholder="Search districts...">
+            </div>
+            <div style="display:flex;gap:6px;padding:4px 10px;border-bottom:1px solid var(--border)">
+              <button id="distSelectAll" style="flex:1;background:rgba(76,175,80,0.1);border:1px solid rgba(76,175,80,0.3);border-radius:6px;padding:3px 0;color:#4caf50;cursor:pointer;font-size:10px;font-weight:600">Select All</button>
+              <button id="distSelectNone" style="flex:1;background:rgba(244,67,54,0.1);border:1px solid rgba(244,67,54,0.3);border-radius:6px;padding:3px 0;color:#f44336;cursor:pointer;font-size:10px;font-weight:600">Clear All</button>
+            </div>
+            <div class="district-dropdown-list" id="districtDropdownList"></div>
+          </div>
+        </div>
+        <div class="district-selected-tags" id="districtSelectedTags"></div>
+        <select id="districtJump" style="width:100%;margin-top:6px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-size:11px;outline:none;cursor:pointer">
           <option value="">Jump to district...</option>
         </select>
       </div>
-      <div class="district-chips" id="districtChips"></div>
     </div>
 
     <!-- Category Filters -->
-    <div class="sidebar-section">
+    <div class="sidebar-section" id="categorySection">
       <h3 data-i18n="categories">Categories</h3>
-      <div class="category-filters" id="categoryFilters"></div>
+      <div class="section-body">
+        <div class="category-filters" id="categoryFilters"></div>
+      </div>
     </div>
 
     <!-- Severity Quick Filter -->
     <div class="sidebar-section">
       <h3 data-i18n="severity">Severity</h3>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <div class="section-body" style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="severity-btn active" data-sev="all" style="padding:5px 14px;border-radius:16px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;cursor:pointer">All</button>
         <button class="severity-btn" data-sev="high" style="padding:5px 14px;border-radius:16px;border:1px solid #f44336;background:rgba(244,67,54,0.1);color:#f44336;font-size:12px;cursor:pointer">High Only</button>
         <button class="severity-btn" data-sev="medium" style="padding:5px 14px;border-radius:16px;border:1px solid #ff9800;background:rgba(255,152,0,0.1);color:#ff9800;font-size:12px;cursor:pointer">Medium</button>
@@ -1414,7 +1603,7 @@
     <!-- Source Filter -->
     <div class="sidebar-section">
       <h3 data-i18n="source">Source</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="section-body" style="display:flex;gap:6px;flex-wrap:wrap">
         <div class="source-chip active" data-source="manual" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;background:rgba(76,175,80,0.15);border:1px solid rgba(76,175,80,0.4);cursor:pointer;font-size:12px;color:#4caf50;transition:all .2s">
           <i class="fa-solid fa-user"></i> Manual <span class="source-count" id="manualCount">0</span>
         </div>
@@ -1441,18 +1630,21 @@
     </div>
 
     <!-- Analytics Chart -->
-    <div class="sidebar-section">
+    <div class="sidebar-section collapsed">
       <h3><i class="fa-solid fa-chart-bar" style="color:#9c27b0"></i> Spot Analytics</h3>
-      <div id="analyticsChart" style="display:flex;flex-direction:column;gap:4px;font-size:11px"></div>
-      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--text-muted)">
-        <span>Severity Distribution</span>
+      <div class="section-body">
+        <div id="analyticsChart" style="display:flex;flex-direction:column;gap:4px;font-size:11px"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--text-muted)">
+          <span>Severity Distribution</span>
+        </div>
+        <div id="severityBars" style="display:flex;gap:3px;height:24px;margin-top:4px;border-radius:6px;overflow:hidden"></div>
       </div>
-      <div id="severityBars" style="display:flex;gap:3px;height:24px;margin-top:4px;border-radius:6px;overflow:hidden"></div>
     </div>
 
     <!-- Route Checker -->
-    <div class="sidebar-section">
+    <div class="sidebar-section collapsed">
       <h3><i class="fa-solid fa-route" style="color:#ff9800"></i> Route Checker</h3>
+      <div class="section-body">
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">Find challan spots along your route</div>
       <div style="display:flex;flex-direction:column;gap:6px">
         <input type="text" id="routeFrom" placeholder="From (e.g. Varanasi)" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:12px;outline:none">
@@ -1460,39 +1652,46 @@
         <button id="btnCheckRoute" style="background:var(--accent);color:white;border:none;border-radius:8px;padding:8px;font-size:12px;font-weight:600;cursor:pointer"><i class="fa-solid fa-magnifying-glass-location"></i> Check Route</button>
       </div>
       <div id="routeResults" style="margin-top:8px;font-size:12px;display:none"></div>
+      </div>
     </div>
 
     <!-- Coordinate Input -->
-    <div class="sidebar-section">
+    <div class="sidebar-section collapsed">
       <h3><i class="fa-solid fa-crosshairs" style="color:#00bcd4"></i> Go to Coordinates</h3>
-      <div style="display:flex;gap:6px">
+      <div class="section-body" style="display:flex;gap:6px">
         <input type="text" id="coordInput" placeholder="e.g. 25.3176, 83.0056 or Maps URL" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;outline:none">
         <button id="btnGoCoords" style="background:#00bcd4;color:white;border:none;border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer"><i class="fa-solid fa-location-arrow"></i></button>
       </div>
     </div>
 
     <!-- Distance Calculator -->
-    <div class="sidebar-section">
+    <div class="sidebar-section collapsed">
       <h3><i class="fa-solid fa-ruler" style="color:#9c27b0"></i> Distance Calculator</h3>
+      <div class="section-body">
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">Measure distance between two points</div>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <input type="text" id="distFrom" placeholder="Point A (place or coords)" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;outline:none">
-        <input type="text" id="distTo" placeholder="Point B (place or coords)" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;outline:none">
-        <button id="btnCalcDist" style="background:#9c27b0;color:white;border:none;border-radius:8px;padding:8px;font-size:12px;font-weight:600;cursor:pointer"><i class="fa-solid fa-ruler"></i> Calculate</button>
+        <input type="text" id="distFrom" placeholder="Point A (place or coords)" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-size:11px;outline:none">
+        <input type="text" id="distTo" placeholder="Point B (place or coords)" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-size:11px;outline:none">
+        <button id="btnCalcDist" style="background:#9c27b0;color:white;border:none;border-radius:8px;padding:6px;font-size:11px;font-weight:600;cursor:pointer"><i class="fa-solid fa-ruler"></i> Calculate</button>
       </div>
       <div id="distResult" style="margin-top:6px;font-size:13px;font-weight:600;color:var(--accent);display:none"></div>
+      </div>
     </div>
 
     <!-- Most Dangerous Areas -->
-    <div class="sidebar-section">
+    <div class="sidebar-section collapsed">
       <h3><i class="fa-solid fa-skull-crossbones" style="color:#f44336"></i> Top Challan Zones</h3>
-      <div id="dangerousAreas" style="font-size:12px"></div>
+      <div class="section-body">
+        <div id="dangerousAreas" style="font-size:12px"></div>
+      </div>
     </div>
 
     <!-- Recently Added -->
-    <div class="sidebar-section" id="recentlyAdded">
+    <div class="sidebar-section collapsed" id="recentlyAdded">
       <h3><i class="fa-solid fa-clock-rotate-left" style="color:#ff9800"></i> Recently Added</h3>
-      <div id="recentSpotsList" style="font-size:12px;max-height:150px;overflow-y:auto"></div>
+      <div class="section-body">
+        <div id="recentSpotsList" style="font-size:12px;max-height:120px;overflow-y:auto"></div>
+      </div>
     </div>
 
     <!-- Spot Count & View Toggle -->
@@ -1505,31 +1704,33 @@
     <div class="spot-list-container" id="spotList"></div>
 
     <!-- Trip History -->
-    <div class="sidebar-section">
+    <div class="sidebar-section collapsed">
       <h3><i class="fa-solid fa-car-side" style="color:#ff9800"></i> Trip History</h3>
-      <div id="tripHistory" style="font-size:12px;max-height:120px;overflow-y:auto">
-        <div style="color:var(--text-muted);font-style:italic">No trips recorded yet. Start Driving Alert Mode to track trips.</div>
+      <div class="section-body">
+        <div id="tripHistory" style="font-size:12px;max-height:100px;overflow-y:auto">
+          <div style="color:var(--text-muted);font-style:italic">No trips yet. Start Drive Mode.</div>
+        </div>
+        <button id="btnClearTrips" style="margin-top:4px;background:none;border:1px solid var(--border);border-radius:6px;padding:3px 8px;color:var(--text-muted);font-size:10px;cursor:pointer;display:none"><i class="fa-solid fa-trash"></i> Clear</button>
       </div>
-      <button id="btnClearTrips" style="margin-top:6px;background:none;border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text-muted);font-size:11px;cursor:pointer;display:none"><i class="fa-solid fa-trash"></i> Clear History</button>
     </div>
 
     <!-- Recently Viewed -->
-    <div class="sidebar-section">
+    <div class="sidebar-section collapsed">
       <h3><i class="fa-solid fa-eye" style="color:#00bcd4"></i> Recently Viewed</h3>
-      <div id="recentlyViewed" style="font-size:12px;max-height:100px;overflow-y:auto">
-        <div style="color:var(--text-muted);font-style:italic">Click on spots to track viewed history</div>
+      <div class="section-body">
+        <div id="recentlyViewed" style="font-size:11px;max-height:80px;overflow-y:auto">
+          <div style="color:var(--text-muted);font-style:italic">Click on spots to see history</div>
+        </div>
       </div>
     </div>
 
     <!-- What's New -->
-    <div class="sidebar-section">
+    <div class="sidebar-section collapsed">
       <h3><i class="fa-solid fa-sparkles" style="color:#ff9800"></i> What's New</h3>
-      <div style="font-size:11px;color:var(--text-muted);line-height:1.6">
-        <div><strong style="color:var(--text)">v2.5</strong> - Favorites, spot comments, trip history</div>
-        <div><strong style="color:var(--text)">v2.4</strong> - Analytics charts, geofence zone alerts</div>
-        <div><strong style="color:var(--text)">v2.3</strong> - Hindi support, severity filter, dark map</div>
-        <div><strong style="color:var(--text)">v2.2</strong> - AI Agent auto-discovery, route checker</div>
-        <div><strong style="color:var(--text)">v2.1</strong> - Heatmap, sharing, keyboard shortcuts</div>
+      <div class="section-body" style="font-size:11px;color:var(--text-muted);line-height:1.5">
+        <div><strong style="color:var(--text)">v3.0</strong> - Spot freshness, stale decay, Android app</div>
+        <div><strong style="color:var(--text)">v2.5</strong> - Favorites, comments, trip history</div>
+        <div><strong style="color:var(--text)">v2.3</strong> - Hindi, severity filter, dark map</div>
         <div><strong style="color:var(--text)">v2.0</strong> - Full UP coverage, 262+ spots</div>
       </div>
     </div>
@@ -1744,7 +1945,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="js/data.js?v=20"></script>
-  <script src="js/app.js?v=20"></script>
+  <script src="js/data.js?v=21"></script>
+  <script src="js/app.js?v=21"></script>
 </body>
 </html>
