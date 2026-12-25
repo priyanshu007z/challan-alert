@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Alert triangle -->
+    <path
+        android:pathData="M54,24 L84,78 L24,78 Z"
+        android:fillColor="#ff6b35"
+        android:strokeColor="#e55a2b"
+        android:strokeWidth="1.5" />
+
+    <!-- Exclamation mark -->
+    <path
+        android:pathData="M51.5,40 L56.5,40 L56,60 L52,60 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M54,66m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Road -->
+    <path
+        android:pathData="M30,86 L78,86"
+        android:strokeColor="#1a73e8"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M44,92 L64,92"
+        android:strokeColor="#1a73e8"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeDashArray="5,4" />
+</vector>

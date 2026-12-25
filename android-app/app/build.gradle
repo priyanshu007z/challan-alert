@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.challanalert.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.challanalert.app"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+
+        manifestPlaceholders = [
+            hostName: "priyanshu007z.github.io",
+            defaultUrl: "https://priyanshu007z.github.io/challan-alert/",
+            launcherName: "Challan Alert",
+            assetStatements: '[{ "relation": ["delegate_permission/common.handle_all_urls"],' +
+                ' "target": { "namespace": "web", "site": "https://priyanshu007z.github.io" } }]'
+        ]
+    }
+
+    signingConfigs {
+        release {
+            def ksFile = file("../keystore/challan-alert.jks")
+            if (ksFile.exists()) {
+                storeFile ksFile
+                storePassword System.getenv("KEYSTORE_PASSWORD") ?: "challan2024secure"
+                keyAlias "challan-alert"
+                keyPassword System.getenv("KEY_PASSWORD") ?: "challan2024secure"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.browser:browser:1.8.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
