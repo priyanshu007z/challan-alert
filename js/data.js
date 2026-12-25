@@ -2775,5 +2775,30 @@ const CHALLAN_SPOTS = [
     description: '<a href="https://news.google.com/rss/articles/CBMi5gFBVV95cUxQa0FabFJTc2NrNHlRQ0pQQUdYbVNRamxvMjM5NjVRcjBlckl1YmJkYUVLa3gzVFpDaHdJaWNDQTl5SENlZWtuU3M3eklMY2cwR2tZWHBFVnBfZnBteHpiS1dOUVpGeFhxNnBJaUE0TnVsUVFFWWtJbEVHRTUycVp1c3lVak9xTWRFdVdtX3NPM252MUNk',
     violations: ['Helmet', 'Documents', 'Parking'],
     activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
+  },
+
+  // ===== AI Agent auto-discovered (2026-12-25 08:50) =====
+  {
+    id: 'mzp-016', name: 'Gurgaon - Mirzapur', lat: 28.4646, lng: 77.0299,
+    category: 'community_reported', district: 'mirzapur', severity: 'low',
+    description: '<a href="https://news.google.com/rss/articles/CBMi2wFBVV95cUxPLUNtbWVweU9hQUNmcUZfNTZVQVNIb2NEaDNXVkYzTHJETEs3cGxyTFdLcEZVZnpqV3dyT0Z1MVkwMUZIMm13YzhqMHlTaGRJcDkxQ1E0UUhsUTYtbnhjUENoTHB4d2YwN1A1N3NGYWpDM01HZy1DOTFoU0llcVZwUVBibTQxRlhjRzYzbEtUYzJxSHdM',
+    violations: ['Traffic Violation'],
+    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
+  },
+
+  {
+    id: 'mzp-017', name: 'Local Road - Mirzapur', lat: 10.1078, lng: 76.1962,
+    category: 'community_reported', district: 'mirzapur', severity: 'low',
+    description: '<a href="https://news.google.com/rss/articles/CBMickFVX3lxTE5xQi16cDcwMGMyYzE0YWl6SnlIVTMxbFBFeTZHc0VCbzdfbllEYnoxQVlfR2ZPX0REVGRwc01CUlFaRmtoVi05enYxWWF6S2haRXB4c0JTTVRQdTMyaWxfVW8wZUhmeEJ6Sm15VkxuR0xFZw?oc=5" target="_blank">Mirzapur, Uttar Pradesh',
+    violations: ['Traffic Violation'],
+    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
+  },
+
+  {
+    id: 'mzp-018', name: 'Mirzapur - Mirzapur', lat: 25.1016, lng: 82.6258,
+    category: 'community_reported', district: 'mirzapur', severity: 'low',
+    description: '<a href="https://news.google.com/rss/articles/CBMickFVX3lxTE5xQi16cDcwMGMyYzE0YWl6SnlIVTMxbFBFeTZHc0VCbzdfbllEYnoxQVlfR2ZPX0REVGRwc01CUlFaRmtoVi05enYxWWF6S2haRXB4c0JTTVRQdTMyaWxfVW8wZUhmeEJ6Sm15VkxuR0xFZw?oc=5" target="_blank">Mirzapur, Uttar Pradesh',
+    violations: ['Traffic Violation'],
+    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
   }
 ];
