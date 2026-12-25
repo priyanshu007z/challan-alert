@@ -244,6 +244,9 @@
 
       var marker = L.marker([spot.lat, spot.lng], { icon: icon });
       marker.spotData = spot;
+      marker.bindTooltip(spot.name + ' (' + spot.severity + ')', {
+        direction: 'top', offset: [0, -20], className: 'spot-tooltip'
+      });
       marker.bindPopup(createPopupContent(spot), { maxWidth: 300, className: '' });
       marker.on('popupopen', function() { trackRecentView(spot); });
 
@@ -367,6 +370,29 @@
       chipsHtml += '<div class="district-chip active" data-district="' + d.id + '">' + d.label + '</div>';
     });
     document.getElementById('districtChips').innerHTML = chipsHtml;
+
+    // District jump dropdown
+    var jumpSelect = document.getElementById('districtJump');
+    if (jumpSelect) {
+      Object.keys(DISTRICTS).forEach(function(key) {
+        var d = DISTRICTS[key];
+        var spotCount = CHALLAN_SPOTS.filter(function(s) { return s.district === d.id; }).length;
+        var opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.label + ' (' + spotCount + ' spots)';
+        jumpSelect.appendChild(opt);
+      });
+      jumpSelect.addEventListener('change', function() {
+        var distId = this.value;
+        if (!distId) return;
+        var distSpots = CHALLAN_SPOTS.filter(function(s) { return s.district === distId; });
+        if (distSpots.length > 0) {
+          var bounds = L.latLngBounds(distSpots.map(function(s) { return [s.lat, s.lng]; }));
+          state.map.flyToBounds(bounds, { padding: [60, 60], maxZoom: 14, duration: 0.5 });
+        }
+        this.value = '';
+      });
+    }
 
     var filtersHtml = '';
     Object.keys(CHALLAN_CATEGORIES).forEach(function(key) {
@@ -633,6 +659,66 @@
     });
   }
 
+  // ---- COORDINATE INPUT ----
+  var coordBtn = document.getElementById('btnGoCoords');
+  if (coordBtn) {
+    coordBtn.addEventListener('click', function() {
+      var input = document.getElementById('coordInput').value.trim();
+      var coords = parseCoordinates(input);
+      if (coords) {
+        state.map.flyTo(coords, 16, { duration: 0.5 });
+        L.popup().setLatLng(coords).setContent('<div style="padding:4px;color:#333;font-size:12px"><i class="fa-solid fa-crosshairs"></i> ' + coords[0].toFixed(6) + ', ' + coords[1].toFixed(6) + '</div>').openOn(state.map);
+      }
+    });
+    document.getElementById('coordInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') coordBtn.click();
+    });
+  }
+
+  function parseCoordinates(input) {
+    // Try lat,lng format
+    var match = input.match(/(-?\d+\.?\d*)\s*[,\s]\s*(-?\d+\.?\d*)/);
+    if (match) return [parseFloat(match[1]), parseFloat(match[2])];
+    // Try Google Maps URL patterns
+    var gm = input.match(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+    if (gm) return [parseFloat(gm[1]), parseFloat(gm[2])];
+    var gm2 = input.match(/q=(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+    if (gm2) return [parseFloat(gm2[1]), parseFloat(gm2[2])];
+    var gm3 = input.match(/place\/.*\/@(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+    if (gm3) return [parseFloat(gm3[1]), parseFloat(gm3[2])];
+    return null;
+  }
+
+  // ---- DISTANCE CALCULATOR ----
+  var distBtn = document.getElementById('btnCalcDist');
+  if (distBtn) {
+    distBtn.addEventListener('click', function() {
+      var fromVal = document.getElementById('distFrom').value.trim();
+      var toVal = document.getElementById('distTo').value.trim();
+      var result = document.getElementById('distResult');
+      if (!fromVal || !toVal) return;
+      result.style.display = '';
+      result.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Calculating...';
+
+      var fromCoords = parseCoordinates(fromVal);
+      var toCoords = parseCoordinates(toVal);
+
+      var p1 = fromCoords ? Promise.resolve(fromCoords) : geocodePlace(fromVal);
+      var p2 = toCoords ? Promise.resolve(toCoords) : geocodePlace(toVal);
+
+      Promise.all([p1, p2]).then(function(pts) {
+        var d = getDistance(pts[0][0], pts[0][1], pts[1][0], pts[1][1]);
+        result.innerHTML = '<i class="fa-solid fa-ruler"></i> Distance: ' + formatDistance(d);
+
+        if (state._distLine) state.map.removeLayer(state._distLine);
+        state._distLine = L.polyline([pts[0], pts[1]], {
+          color: '#9c27b0', weight: 2, dashArray: '6,4', opacity: 0.7
+        }).addTo(state.map);
+        state.map.fitBounds(state._distLine.getBounds(), { padding: [40, 40] });
+      }).catch(function() { result.innerHTML = '<span style="color:var(--accent)">Could not find locations</span>'; });
+    });
+  }
+
   function geocodePlace(query) {
     return fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(query) + '&countrycodes=in&limit=1')
       .then(function(r) { return r.json(); })
@@ -807,11 +893,26 @@
       localStorage.setItem('theme', isLight ? 'dark' : 'light');
       this.innerHTML = isLight ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
     });
-    // Restore saved theme or auto-detect
+    // Restore saved theme, auto-detect, or time-based auto
     var savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'light' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)) {
       document.documentElement.setAttribute('data-theme', 'light');
       document.getElementById('btnTheme').innerHTML = '<i class="fa-solid fa-moon"></i>';
+    }
+    // Auto night mode: switch to dark + dark tiles between 7pm-6am if no manual theme set
+    if (!savedTheme) {
+      var hour = new Date().getHours();
+      if (hour >= 19 || hour < 6) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('btnTheme').innerHTML = '<i class="fa-solid fa-sun"></i>';
+        // Switch to dark tiles
+        if (state.tileLayer && state.darkTileLayer) {
+          state.map.removeLayer(state.tileLayer);
+          state.map.removeLayer(state.satelliteTileLayer);
+          state.darkTileLayer.addTo(state.map);
+          state.mapMode = 'dark';
+        }
+      }
     }
 
     document.getElementById('btnSidebarToggle').addEventListener('click', function() {
@@ -1044,6 +1145,17 @@
         state.speed = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
         state.heading = pos.coords.heading;
         if (state.tripStart && state.speed > (state.tripMaxSpeed || 0)) state.tripMaxSpeed = state.speed;
+
+        // Breadcrumb trail during driving
+        if (state.tripStart) {
+          if (!state.breadcrumbTrail) {
+            state.breadcrumbTrail = L.polyline([], {
+              color: '#4285f4', weight: 3, opacity: 0.6,
+              dashArray: '8,6', lineCap: 'round'
+            }).addTo(state.map);
+          }
+          state.breadcrumbTrail.addLatLng([state.userPosition.lat, state.userPosition.lng]);
+        }
 
         updateGPSStatus('active');
         updateUserMarker();
@@ -1654,6 +1766,12 @@
           updateTripHistoryUI();
         }
         state.tripStart = null;
+      }
+
+      // Clear breadcrumb trail
+      if (state.breadcrumbTrail) {
+        state.map.removeLayer(state.breadcrumbTrail);
+        state.breadcrumbTrail = null;
       }
 
       if (state._wakeLock) {

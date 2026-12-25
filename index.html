@@ -1153,6 +1153,21 @@
 
     .custom-marker i { color: white; }
 
+    .spot-tooltip {
+      background: var(--bg-card) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 8px !important;
+      padding: 4px 10px !important;
+      font-size: 11px !important;
+      font-weight: 500 !important;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+    }
+
+    .spot-tooltip::before {
+      border-top-color: var(--bg-card) !important;
+    }
+
     .user-marker {
       width: 20px; height: 20px;
       background: #4285f4;
@@ -1371,6 +1386,11 @@
     <!-- District Selector -->
     <div class="sidebar-section">
       <h3 data-i18n="districts">Districts</h3>
+      <div style="margin-bottom:8px">
+        <select id="districtJump" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;cursor:pointer">
+          <option value="">Jump to district...</option>
+        </select>
+      </div>
       <div class="district-chips" id="districtChips"></div>
     </div>
 
@@ -1437,6 +1457,27 @@
         <button id="btnCheckRoute" style="background:var(--accent);color:white;border:none;border-radius:8px;padding:8px;font-size:12px;font-weight:600;cursor:pointer"><i class="fa-solid fa-magnifying-glass-location"></i> Check Route</button>
       </div>
       <div id="routeResults" style="margin-top:8px;font-size:12px;display:none"></div>
+    </div>
+
+    <!-- Coordinate Input -->
+    <div class="sidebar-section">
+      <h3><i class="fa-solid fa-crosshairs" style="color:#00bcd4"></i> Go to Coordinates</h3>
+      <div style="display:flex;gap:6px">
+        <input type="text" id="coordInput" placeholder="e.g. 25.3176, 83.0056 or Maps URL" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;outline:none">
+        <button id="btnGoCoords" style="background:#00bcd4;color:white;border:none;border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer"><i class="fa-solid fa-location-arrow"></i></button>
+      </div>
+    </div>
+
+    <!-- Distance Calculator -->
+    <div class="sidebar-section">
+      <h3><i class="fa-solid fa-ruler" style="color:#9c27b0"></i> Distance Calculator</h3>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">Measure distance between two points</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <input type="text" id="distFrom" placeholder="Point A (place or coords)" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;outline:none">
+        <input type="text" id="distTo" placeholder="Point B (place or coords)" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;outline:none">
+        <button id="btnCalcDist" style="background:#9c27b0;color:white;border:none;border-radius:8px;padding:8px;font-size:12px;font-weight:600;cursor:pointer"><i class="fa-solid fa-ruler"></i> Calculate</button>
+      </div>
+      <div id="distResult" style="margin-top:6px;font-size:13px;font-weight:600;color:var(--accent);display:none"></div>
     </div>
 
     <!-- Most Dangerous Areas -->
@@ -1677,7 +1718,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="js/data.js?v=18"></script>
-  <script src="js/app.js?v=18"></script>
+  <script src="js/data.js?v=19"></script>
+  <script src="js/app.js?v=19"></script>
 </body>
 </html>
