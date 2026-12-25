@@ -10,30 +10,72 @@ echo " Challan Alert AI Agent — Auto Deploy"
 echo " Zero API cost. Self-learning. Runs forever."
 echo "============================================"
 
-# Install Python if missing
-if ! command -v python3 &> /dev/null; then
-    echo "Installing Python3..."
-    sudo apt-get update && sudo apt-get install -y python3 python3-pip python3-venv
-fi
+# Install dependencies
+echo "[1/5] Installing system packages..."
+sudo apt-get update -qq
+sudo apt-get install -y -qq python3 python3-pip python3-venv python3-dev git lxml 2>/dev/null || true
 
-# Setup
-cd "$(dirname "$0")"
+# Clone repo
+echo "[2/5] Cloning repository..."
+cd ~
+if [ -d "challan-alert" ]; then
+    cd challan-alert && git pull origin master
+else
+    git clone https://github.com/priyanshu007z/challan-alert.git
+    cd challan-alert
+fi
+cd auto-scraper
+
+# Python env
+echo "[3/5] Setting up Python environment..."
 python3 -m venv venv
 source venv/bin/activate
+pip install -q --upgrade pip
 pip install -q -r requirements.txt
 
-# Check .env
+# .env — create if missing, check for token
 if [ ! -f .env ]; then
-    cp .env.example .env
-    echo ""
-    echo "EDIT .env and add your GitHub token:"
-    echo "  nano .env"
-    echo ""
-    echo "Get token: https://github.com/settings/tokens (repo scope)"
-    exit 1
+    if [ -n "$GITHUB_TOKEN" ]; then
+        cat > .env << ENVEOF
+GITHUB_TOKEN=$GITHUB_TOKEN
+GITHUB_REPO=priyanshu007z/challan-alert
+GITHUB_BRANCH=master
+CYCLE_INTERVAL=1800
+ENVEOF
+        echo "   .env created with provided token"
+    else
+        cp .env.example .env
+        echo ""
+        echo "============================================"
+        echo " SETUP NEEDED: Add your GitHub token"
+        echo "============================================"
+        echo ""
+        echo "  nano ~/challan-alert/auto-scraper/.env"
+        echo ""
+        echo "  Replace ghp_your_token_here with your real token."
+        echo "  Then re-run: bash ~/challan-alert/auto-scraper/deploy.sh"
+        echo ""
+        exit 1
+    fi
 fi
 
-# Create systemd service — runs FOREVER, auto-restarts
+# Verify token works
+echo "[4/5] Verifying GitHub connection..."
+source venv/bin/activate
+python3 -c "
+from dotenv import load_dotenv; load_dotenv()
+import os
+from github import Github, Auth
+g = Github(auth=Auth.Token(os.getenv('GITHUB_TOKEN')))
+r = g.get_repo('priyanshu007z/challan-alert')
+print(f'   Connected: {r.full_name} ({r.get_commits().totalCount} commits)')
+" || {
+    echo "ERROR: GitHub token is invalid! Edit .env and fix it."
+    exit 1
+}
+
+# Create systemd service
+echo "[5/5] Creating systemd service..."
 SCRIPT_DIR="$(pwd)"
 sudo tee /etc/systemd/system/challan-agent.service > /dev/null << EOF
 [Unit]
@@ -56,25 +98,35 @@ EOF
 
 sudo systemctl daemon-reload
 sudo systemctl enable challan-agent
-sudo systemctl start challan-agent
+sudo systemctl restart challan-agent
+
+sleep 2
+STATUS=$(sudo systemctl is-active challan-agent)
 
 echo ""
 echo "============================================"
-echo " AI Agent is LIVE and running forever!"
+if [ "$STATUS" = "active" ]; then
+    echo " AI Agent is LIVE and running forever!"
+else
+    echo " Agent installed but may need attention."
+    echo " Check: sudo journalctl -u challan-agent -n 20"
+fi
 echo "============================================"
 echo ""
-echo " It will:"
-echo "  - Search the entire web every 30 minutes"
-echo "  - Discover new cities and areas on its own"
-echo "  - Learn from every cycle and get smarter"
-echo "  - Auto-push new spots to your website"
-echo "  - Never stop (auto-restarts on crash/reboot)"
+echo " What it does:"
+echo "  - Searches the entire web every 30 minutes"
+echo "  - Discovers new cities and areas on its own"
+echo "  - Learns from every cycle and gets smarter"
+echo "  - Auto-pushes new spots to your live website"
+echo "  - Never stops (auto-restarts on crash/reboot)"
 echo ""
-echo " Commands:"
+echo " Useful commands:"
 echo "  sudo systemctl status challan-agent     # Status"
 echo "  sudo journalctl -u challan-agent -f     # Live logs"
 echo "  sudo systemctl restart challan-agent    # Restart"
 echo "  sudo systemctl stop challan-agent       # Stop"
-echo "  cat logs/agent.log                      # Log file"
+echo "  cat logs/agent.log                      # Full log"
 echo "  cat memory.json | python3 -m json.tool  # Agent memory"
+echo ""
+echo " Website: https://priyanshu007z.github.io/challan-alert/"
 echo ""
