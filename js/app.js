@@ -39,7 +39,9 @@
     heatLayer: null,
     routeLine: null,
     activeSeverity: 'all',
-    favorites: new Set(JSON.parse(localStorage.getItem('favoriteSpots') || '[]'))
+    favorites: new Set(JSON.parse(localStorage.getItem('favoriteSpots') || '[]')),
+    showFavoritesOnly: false,
+    hideStaleSpots: false
   };
 
   function isAiSpot(spot) {
@@ -232,9 +234,12 @@
       var aiDot = isAiSpot(spot)
         ? '<div style="position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:#4285f4;border-radius:50%;border:1px solid #1a1f2e"></div>'
         : '';
+      var freshness = getSpotFreshness(spot);
+      var markerOpacity = freshness.score >= 40 ? 1.0 : (freshness.score >= 15 ? 0.6 : 0.35);
+      var staleFilter = freshness.score < 15 ? 'grayscale(80%)' : (freshness.score < 40 ? 'grayscale(30%)' : 'none');
       var icon = L.divIcon({
         className: 'custom-marker-wrapper',
-        html: '<div style="position:relative">' + pulseRing +
+        html: '<div style="position:relative;opacity:' + markerOpacity + ';filter:' + staleFilter + '">' + pulseRing +
               '<div class="custom-marker" style="width:30px;height:30px;background:' + cat.color + '">' +
               '<i class="fa-solid ' + cat.icon + '" style="font-size:12px;color:white"></i></div>' + aiDot + '</div>',
         iconSize: [30, 30],
@@ -302,6 +307,19 @@
         ' ' +
         (spot.verified ? '<span style="color:#4caf50;font-size:11px"><i class="fa-solid fa-circle-check"></i> Verified</span>' : '<span style="color:#f9a825;font-size:11px"><i class="fa-solid fa-circle-question"></i> Unverified</span>') +
       '</div>' +
+      (function() {
+        var f = getSpotFreshness(spot);
+        return '<div style="display:flex;align-items:center;gap:6px;margin:4px 0;font-size:11px">' +
+          '<div style="flex:1;height:4px;background:var(--bg);border-radius:2px;overflow:hidden"><div style="height:100%;width:' + f.score + '%;background:' + f.color + ';border-radius:2px"></div></div>' +
+          '<span style="color:' + f.color + ';font-weight:600;white-space:nowrap">' + f.label + '</span>' +
+          (f.monthsOld > 0 ? '<span style="color:var(--text-muted);font-size:10px">(' + f.monthsOld + 'mo ago)</span>' : '') +
+          (f.inactiveCount > 0 ? '<span style="color:#f44336;font-size:10px"><i class="fa-solid fa-flag"></i> ' + f.inactiveCount + '</span>' : '') +
+        '</div>';
+      })() +
+      '<div style="display:flex;gap:4px;margin:2px 0">' +
+        '<button onclick="window.challanApp.reportInactive(\'' + spot.id + '\')" style="flex:1;background:rgba(244,67,54,0.08);border:1px solid rgba(244,67,54,0.2);border-radius:6px;padding:3px 6px;color:#f44336;cursor:pointer;font-size:10px"><i class="fa-solid fa-flag"></i> Not Here Anymore</button>' +
+        '<button onclick="window.challanApp.confirmActive(\'' + spot.id + '\')" style="flex:1;background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.2);border-radius:6px;padding:3px 6px;color:#4caf50;cursor:pointer;font-size:10px"><i class="fa-solid fa-check"></i> Still Active</button>' +
+      '</div>' +
       distanceText +
       '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px">' +
         '<span style="color:var(--text-secondary)">Helpful?</span>' +
@@ -353,8 +371,9 @@
       var sourceMatch = state.activeSources.has(spotSource);
       var severityMatch = state.activeSeverity === 'all' || spot.severity === state.activeSeverity;
       var favMatch = !state.showFavoritesOnly || state.favorites.has(spot.id);
+      var staleMatch = !state.hideStaleSpots || getSpotFreshness(spot).score >= 15;
 
-      if (categoryMatch && districtMatch && verifiedMatch && sourceMatch && severityMatch && favMatch) {
+      if (categoryMatch && districtMatch && verifiedMatch && sourceMatch && severityMatch && favMatch && staleMatch) {
         state.markerCluster.addLayer(marker);
         state.filteredSpots.push(spot);
       }
@@ -474,6 +493,13 @@
           filterAndShowMarkers();
           return;
         }
+        if (source === 'hideStale') {
+          state.hideStaleSpots = !state.hideStaleSpots;
+          this.classList.toggle('active');
+          this.style.opacity = state.hideStaleSpots ? '1' : '0.4';
+          filterAndShowMarkers();
+          return;
+        }
         this.classList.toggle('active');
         if (this.classList.contains('active')) {
           state.activeSources.add(source);
@@ -503,6 +529,9 @@
     if (mc) mc.textContent = manualCount;
     if (ac) ac.textContent = aiCount;
     if (fc) fc.textContent = state.favorites.size;
+    var staleCount = CHALLAN_SPOTS.filter(function(s) { return getSpotFreshness(s).score < 15; }).length;
+    var sc = document.getElementById('staleCount');
+    if (sc) sc.textContent = staleCount;
 
     // AI Stats section
     var statsSection = document.getElementById('aiStatsSection');
@@ -758,8 +787,10 @@
 
     document.getElementById('spotCountInfo').querySelector('span').innerHTML = 'Showing <strong>' + spots.length + '</strong> of ' + CHALLAN_SPOTS.length + ' spots';
 
+    var RENDER_LIMIT = 50;
+    var visibleSpots = spots.slice(0, RENDER_LIMIT);
     var html = '';
-    spots.forEach(function(spot) {
+    visibleSpots.forEach(function(spot) {
       var cat = getCategoryById(spot.category);
       var severityClass = 'badge-' + spot.severity;
       var distText = spot._distance ? formatDistance(spot._distance) : '';
@@ -782,7 +813,32 @@
       '</div>';
     });
 
+    // Load more button
+    if (spots.length > RENDER_LIMIT) {
+      html += '<button id="btnLoadMore" style="width:100%;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;margin-top:4px"><i class="fa-solid fa-angle-down"></i> Load ' + Math.min(spots.length - RENDER_LIMIT, RENDER_LIMIT) + ' more (' + (spots.length - RENDER_LIMIT) + ' remaining)</button>';
+    }
+
     container.innerHTML = html;
+
+    // Load more handler
+    var loadMoreBtn = document.getElementById('btnLoadMore');
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', function() {
+        var nextBatch = spots.slice(RENDER_LIMIT, RENDER_LIMIT + 50);
+        RENDER_LIMIT += 50;
+        var extraHtml = '';
+        nextBatch.forEach(function(spot) {
+          var cat = getCategoryById(spot.category);
+          var severityClass = 'badge-' + spot.severity;
+          var distText = spot._distance ? formatDistance(spot._distance) : '';
+          var isFav = state.favorites.has(spot.id);
+          extraHtml += '<div class="spot-card" data-id="' + spot.id + '"><div class="spot-card-header"><div class="spot-card-icon" style="background:' + cat.color + '"><i class="fa-solid ' + cat.icon + '"></i></div><div style="flex:1"><div class="spot-card-title">' + spot.name + (isFav ? ' <i class="fa-solid fa-star" style="color:#f9a825;font-size:10px"></i>' : '') + '</div><div class="spot-card-meta"><span class="spot-card-badge ' + severityClass + '">' + spot.severity + '</span>' + (isAiSpot(spot) ? '<span style="color:#4285f4;font-size:9px"><i class="fa-solid fa-robot"></i></span>' : '') + '<span class="spot-card-district">' + spot.district + '</span>' + (distText ? '<span class="spot-card-distance"><i class="fa-solid fa-location-arrow"></i> ' + distText + '</span>' : '') + '</div></div></div></div>';
+        });
+        this.insertAdjacentHTML('beforebegin', extraHtml);
+        if (RENDER_LIMIT >= spots.length) this.remove();
+        else this.innerHTML = '<i class="fa-solid fa-angle-down"></i> Load more (' + (spots.length - RENDER_LIMIT) + ' remaining)';
+      });
+    }
 
     container.querySelectorAll('.spot-card').forEach(function(card) {
       card.addEventListener('click', function() {
@@ -1941,6 +1997,75 @@
     return (meters / 1000).toFixed(1) + ' km';
   }
 
+  // ---- SPOT FRESHNESS & DECAY ----
+  function getSpotFreshness(spot) {
+    var inactiveReports = JSON.parse(localStorage.getItem('inactiveReports') || '{}');
+    var confirmReports = JSON.parse(localStorage.getItem('confirmReports') || '{}');
+    var inactiveCount = (inactiveReports[spot.id] || []).length;
+    var confirmCount = (confirmReports[spot.id] || []).length;
+
+    // Parse lastUpdated (format: '2025-05' or '2024-12')
+    var now = new Date();
+    var monthsOld = 6;
+    if (spot.lastUpdated) {
+      var parts = spot.lastUpdated.split('-');
+      var updated = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1);
+      monthsOld = (now.getFullYear() - updated.getFullYear()) * 12 + (now.getMonth() - updated.getMonth());
+    }
+
+    // Fixed cameras/ITMS decay slower than police checkpoints
+    var isFixed = spot.category === 'speed_camera' || spot.category === 'red_light_camera' ||
+                  spot.category === 'itms_camera' || spot.category === 'anpr_camera';
+    var decayRate = isFixed ? 0.5 : 1.0; // Fixed cameras last longer
+
+    // Base freshness score (0-100)
+    var score = Math.max(0, 100 - (monthsOld * decayRate * 4));
+
+    // Inactive reports reduce score
+    score -= inactiveCount * 15;
+
+    // Confirm reports boost score
+    score += confirmCount * 10;
+
+    score = Math.max(0, Math.min(100, score));
+
+    var label, color;
+    if (score >= 70) { label = 'Fresh'; color = '#4caf50'; }
+    else if (score >= 40) { label = 'Aging'; color = '#ff9800'; }
+    else if (score >= 15) { label = 'Stale'; color = '#f44336'; }
+    else { label = 'Likely Inactive'; color = '#9e9e9e'; }
+
+    return { score: score, label: label, color: color, monthsOld: monthsOld, inactiveCount: inactiveCount, confirmCount: confirmCount };
+  }
+
+  function reportSpotInactive(spotId) {
+    var reports = JSON.parse(localStorage.getItem('inactiveReports') || '{}');
+    if (!reports[spotId]) reports[spotId] = [];
+    var already = reports[spotId].some(function(r) { return r.device === getDeviceId(); });
+    if (already) { alert('You already reported this spot as inactive.'); return; }
+    reports[spotId].push({ device: getDeviceId(), date: new Date().toISOString() });
+    localStorage.setItem('inactiveReports', JSON.stringify(reports));
+    alert('Thanks! Spot reported as inactive. After multiple reports, it will be dimmed.');
+    filterAndShowMarkers();
+  }
+
+  function confirmSpotActive(spotId) {
+    var reports = JSON.parse(localStorage.getItem('confirmReports') || '{}');
+    if (!reports[spotId]) reports[spotId] = [];
+    var already = reports[spotId].some(function(r) { return r.device === getDeviceId(); });
+    if (already) { alert('You already confirmed this spot.'); return; }
+    reports[spotId].push({ device: getDeviceId(), date: new Date().toISOString() });
+    localStorage.setItem('confirmReports', JSON.stringify(reports));
+    alert('Thanks! Your confirmation helps keep the data fresh.');
+    filterAndShowMarkers();
+  }
+
+  function getDeviceId() {
+    var id = localStorage.getItem('deviceId');
+    if (!id) { id = 'dev-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9); localStorage.setItem('deviceId', id); }
+    return id;
+  }
+
   // ---- PUBLIC API ----
   window.challanApp = {
     shareSpot: function(spotId) {
@@ -2033,6 +2158,12 @@
       }
       localStorage.setItem('favoriteSpots', JSON.stringify(Array.from(state.favorites)));
       filterAndShowMarkers();
+    },
+    reportInactive: function(spotId) {
+      reportSpotInactive(spotId);
+    },
+    confirmActive: function(spotId) {
+      confirmSpotActive(spotId);
     }
   };
 

@@ -761,13 +761,14 @@ def fmt_spot(s):
     src_date = datetime.now().strftime('%b %Y')
     upd_date = datetime.now().strftime('%Y-%m')
     active = s.get('active_hours', 'Unknown')
+    area = s.get('area_context', '').replace("'", "\\'")[:100]
     lines = [
         '  {',
         "    id: '%s', name: '%s', lat: %.4f, lng: %.4f," % (s['id'], name, s['lat'], s['lng']),
         "    category: '%s', district: '%s', severity: '%s'," % (s['category'], s['district'], s['severity']),
         "    description: '%s'," % desc,
         "    violations: [%s]," % viols,
-        "    activeHours: '%s', source: 'AI Agent %s', verified: false, lastUpdated: '%s'" % (active, src_date, upd_date),
+        "    activeHours: '%s', source: 'AI Agent %s', verified: false, lastUpdated: '%s'%s" % (active, src_date, upd_date, (", areaContext: '%s'" % area) if area else ''),
         '  }',
     ]
     return '\n'.join(lines)
