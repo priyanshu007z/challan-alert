@@ -1565,5 +1565,246 @@ const CHALLAN_SPOTS = [
     description: 'Small town checking post on Ghazipur-Varanasi road.',
     violations: ['Helmet', 'Documents'],
     activeHours: '9AM-6PM', source: 'Community Reports', verified: false, lastUpdated: '2025-03'
+  },
+
+  // ============================================================
+  // VARANASI - NEW TIMER/CAMERA INTERSECTIONS (Dalimss News 2026)
+  // ============================================================
+  {
+    id: 'vns-086', name: 'Andharapul Crossing', lat: 25.3220, lng: 82.9870,
+    category: 'itms_camera', district: 'varanasi', severity: 'high',
+    description: 'Major intersection with countdown timer and ITMS cameras. Part of 21-intersection Municipal Corporation project (Rs 1.44 crore).',
+    violations: ['Red Light', 'Helmet', 'Speed', 'Zebra Line'],
+    activeHours: '24/7', source: 'Dalimss News / Municipal Corp', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-087', name: 'Bhikharipur Crossing', lat: 25.3350, lng: 82.9750,
+    category: 'itms_camera', district: 'varanasi', severity: 'medium',
+    description: 'Countdown timer and camera-equipped intersection. Part of 21-intersection project.',
+    violations: ['Red Light', 'Helmet', 'Speed'],
+    activeHours: '24/7', source: 'Dalimss News / Municipal Corp', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-088', name: 'Murdaila Tiraha', lat: 25.3450, lng: 82.9700,
+    category: 'itms_camera', district: 'varanasi', severity: 'medium',
+    description: 'T-junction with new countdown timer and traffic cameras. Part of 21-intersection Municipal project.',
+    violations: ['Red Light', 'Helmet', 'Speed', 'Wrong Side'],
+    activeHours: '24/7', source: 'Dalimss News / Municipal Corp', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-089', name: 'Kachahari Crossing', lat: 25.3240, lng: 83.0110,
+    category: 'itms_camera', district: 'varanasi', severity: 'high',
+    description: 'Near district court. Timer-equipped intersection with ITMS cameras. Part of 21-intersection project.',
+    violations: ['Red Light', 'Helmet', 'No Parking', 'Speed'],
+    activeHours: '24/7', source: 'Dalimss News / Municipal Corp', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-090', name: 'Pandeypur Crossing', lat: 25.3460, lng: 82.9800,
+    category: 'itms_camera', district: 'varanasi', severity: 'high',
+    description: 'Near Traffic Control Room (Gazipur Road). Countdown timer and camera equipped. Part of 21-intersection project.',
+    violations: ['Red Light', 'Helmet', 'Speed', 'Documents'],
+    activeHours: '24/7', source: 'Dalimss News / Municipal Corp', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // VARANASI - ADDITIONAL MONITORED/HIDDEN SPOTS (Research Dec 2026)
+  // ============================================================
+  {
+    id: 'vns-091', name: 'Harhua Junction', lat: 25.3690, lng: 82.9410,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'high',
+    description: 'Under active 2-hourly video monitoring by Police Commissioner. Major Ring Road junction and city entry point.',
+    violations: ['Speed', 'Overloading', 'Helmet', 'Documents'],
+    activeHours: '24/7', source: 'Amar Ujala Feb 2025', verified: true, lastUpdated: '2025-02'
+  },
+  {
+    id: 'vns-092', name: 'BHU Chauraha', lat: 25.2780, lng: 83.0050,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'high',
+    description: 'Under active 2-hourly monitoring. Major student traffic area near BHU main campus.',
+    violations: ['Helmet', 'Triple Riding', 'Red Light', 'Without License'],
+    activeHours: '24/7', source: 'Amar Ujala Feb 2025', verified: true, lastUpdated: '2025-02'
+  },
+  {
+    id: 'vns-093', name: 'Akhari Bypass', lat: 25.3080, lng: 82.9480,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'high',
+    description: 'Under 2-hourly video monitoring by Police Commissioner. Known for stunt/speed checks. Rs 9000 challan case.',
+    violations: ['Speed', 'Stunts', 'Helmet', 'Racing'],
+    activeHours: '24/7', source: 'Amar Ujala Feb 2025 / Newstrack', verified: true, lastUpdated: '2025-02'
+  },
+  {
+    id: 'vns-094', name: 'Karaundi - University Road', lat: 25.2660, lng: 83.0020,
+    category: 'community_reported', district: 'varanasi', severity: 'medium',
+    description: 'Hidden checking near Karaundi on road towards BHU south campus. Plain-clothes police reported.',
+    violations: ['Helmet', 'Documents', 'Without License'],
+    activeHours: '10AM-6PM (random)', source: 'Community / Student Reports', verified: false, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-095', name: 'Sarnath - Dhamek Stupa Road', lat: 25.3750, lng: 83.0280,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'medium',
+    description: 'Tourist area with police presence. No parking and document checking for tourist vehicles.',
+    violations: ['No Parking', 'Documents', 'Helmet'],
+    activeHours: '7AM-7PM', source: 'Community / Tourism Reports', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-096', name: 'Varanasi Ring Road - Panchkoshi Marg', lat: 25.2600, lng: 82.9600,
+    category: 'speed_camera', district: 'varanasi', severity: 'high',
+    description: 'Speed monitoring on the outer Ring Road near Panchkoshi Marg. Speed cameras and mobile patrol active.',
+    violations: ['Speed', 'Overloading', 'Lane Violation'],
+    activeHours: '24/7', source: 'Highway / Community Reports', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-097', name: 'Naria - Flyover Approach', lat: 25.3300, lng: 82.9700,
+    category: 'community_reported', district: 'varanasi', severity: 'medium',
+    description: 'Hidden speed trap on the flyover approach road. Locals report mobile radar gun deployment.',
+    violations: ['Speed', 'Helmet'],
+    activeHours: 'Random', source: 'Community Reports', verified: false, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-098', name: 'Sikraul - NH-19 Entry', lat: 25.3600, lng: 83.0300,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'high',
+    description: 'Highway entry checkpoint. Document and permit checking for vehicles entering Varanasi from Chandauli side.',
+    violations: ['Documents', 'Permit', 'Overloading', 'Fitness'],
+    activeHours: '24/7', source: 'Highway Reports', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-099', name: 'Shivala Ghat Road', lat: 25.3030, lng: 83.0130,
+    category: 'community_reported', district: 'varanasi', severity: 'low',
+    description: 'Narrow ghat road. Occasional traffic police checking for wrong-side and no-entry violations.',
+    violations: ['Wrong Side', 'No Entry', 'Helmet'],
+    activeHours: '9AM-6PM', source: 'Community Reports', verified: false, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-100', name: 'Jaitpura Crossing', lat: 25.3200, lng: 83.0250,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'medium',
+    description: 'Busy crossing in Jaitpura area. Traffic police checking for helmets and documents during peak hours.',
+    violations: ['Helmet', 'Documents', 'Triple Riding'],
+    activeHours: '8AM-9PM', source: 'Community Reports', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // JAUNPUR - CAMERA LOCATIONS (Univarta / Amar Ujala)
+  // ============================================================
+  {
+    id: 'jnp-007', name: 'Polytechnic Chauraha - Jaunpur', lat: 25.7420, lng: 82.6880,
+    category: 'itms_camera', district: 'jaunpur', severity: 'high',
+    description: 'CCTV camera-based automatic online challan system active. One of 4 major camera-equipped intersections.',
+    violations: ['Red Light', 'Helmet', 'Speed', 'Zebra Line'],
+    activeHours: '24/7', source: 'Univarta News', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'jnp-008', name: 'JCS Crossing - Jaunpur', lat: 25.7450, lng: 82.6820,
+    category: 'itms_camera', district: 'jaunpur', severity: 'high',
+    description: 'CCTV camera-based automatic challan. One of 4 major camera-equipped intersections in Jaunpur city.',
+    violations: ['Red Light', 'Helmet', 'Speed'],
+    activeHours: '24/7', source: 'Univarta News', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'jnp-009', name: 'Sipah Chauraha - Jaunpur', lat: 25.7480, lng: 82.6900,
+    category: 'itms_camera', district: 'jaunpur', severity: 'high',
+    description: 'CCTV camera-based automatic challan. Major intersection with online e-challan system.',
+    violations: ['Red Light', 'Helmet', 'Speed', 'Zebra Line'],
+    activeHours: '24/7', source: 'Univarta News', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'jnp-010', name: 'Panchhatiya Tiraha - Jaunpur', lat: 25.7440, lng: 82.6760,
+    category: 'itms_camera', district: 'jaunpur', severity: 'high',
+    description: 'T-junction with CCTV-based automatic challan. Fourth camera-equipped intersection in Jaunpur.',
+    violations: ['Red Light', 'Helmet', 'Speed'],
+    activeHours: '24/7', source: 'Univarta News', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'jnp-011', name: 'Wajidpur Tiraha - Speed Camera', lat: 25.7500, lng: 82.6950,
+    category: 'speed_camera', district: 'jaunpur', severity: 'high',
+    description: 'High-speed camera installed. Automatic challan for speeds above 40 km/h. 14 more intersections planned.',
+    violations: ['Speed', 'Overspeed'],
+    activeHours: '24/7', source: 'Amar Ujala Dec 2023', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'jnp-012', name: 'Khetasarai Chauraha - NH', lat: 25.6800, lng: 82.6300,
+    category: 'police_checkpoint', district: 'jaunpur', severity: 'high',
+    description: 'Major highway checkpoint on Varanasi-Ayodhya National Highway. Seatbelt, number plate, and document checking.',
+    violations: ['Seatbelt', 'Documents', 'Number Plate', 'Speed'],
+    activeHours: '24/7', source: 'Voice of News 24', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // GHAZIPUR - ADDITIONAL HIGHWAY & CHECKPOINT SPOTS
+  // ============================================================
+  {
+    id: 'gzp-006', name: 'Ghazipur Highway - Overspeed Zone', lat: 25.5850, lng: 83.5500,
+    category: 'speed_camera', district: 'ghazipur', severity: 'high',
+    description: 'Highway speed enforcement zone. 460 vehicles challaned in one drive, 176 for overspeeding. Rs 7.82 lakh fines.',
+    violations: ['Speed', 'Overspeed', 'No Parking'],
+    activeHours: '24/7', source: 'Ghazipur News Sep 2026', verified: true, lastUpdated: '2026-09'
+  },
+  {
+    id: 'gzp-007', name: 'Mardah Underpass - Purvanchal Expressway', lat: 25.6200, lng: 83.6500,
+    category: 'police_checkpoint', district: 'ghazipur', severity: 'high',
+    description: 'Near Purvanchal Expressway entry. Black film and modification checking drive. Barrier and document checks.',
+    violations: ['Tinted Glass', 'Modified Vehicle', 'Documents', 'Speed'],
+    activeHours: '8AM-8PM', source: 'Ghazipur News Sep 2026', verified: true, lastUpdated: '2026-09'
+  },
+  {
+    id: 'gzp-008', name: 'Mahahar Dham Tiraha', lat: 25.6000, lng: 83.6300,
+    category: 'police_checkpoint', district: 'ghazipur', severity: 'medium',
+    description: 'T-junction checkpoint. Part of black film removal and traffic checking campaign.',
+    violations: ['Tinted Glass', 'Documents', 'Helmet'],
+    activeHours: '8AM-6PM', source: 'Ghazipur News Sep 2026', verified: true, lastUpdated: '2026-09'
+  },
+
+  // ============================================================
+  // CHANDAULI - ADDITIONAL CHECKING SPOTS
+  // ============================================================
+  {
+    id: 'chn-007', name: 'Chandauli Main Chauraha', lat: 25.2600, lng: 83.2700,
+    category: 'police_checkpoint', district: 'chandauli', severity: 'high',
+    description: 'District HQ main crossing. Regular checking drives - 184 vehicles fined Rs 2.81 lakh in one day.',
+    violations: ['Helmet', 'No Parking', 'Triple Riding', 'Documents'],
+    activeHours: '7AM-10PM', source: 'Newstrack / Chandauli Samachar', verified: true, lastUpdated: '2026-12'
+  },
+  {
+    id: 'chn-008', name: 'NH-19 Chandauli Road Safety Zone', lat: 25.2550, lng: 83.2800,
+    category: 'police_checkpoint', district: 'chandauli', severity: 'high',
+    description: 'Road Safety Fortnight zone. 8,557 challans issued, Rs 56.62 lakh fines in Varanasi Zone campaign.',
+    violations: ['Helmet', 'Seatbelt', 'Documents', 'Speed', 'Overloading'],
+    activeHours: '24/7', source: 'Newstrack Nov-Dec 2026', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ============================================================
+  // VARANASI - 200 NEW CAMERAS EXPANSION (May 2025)
+  // ============================================================
+  {
+    id: 'vns-101', name: 'Kotwali Area - Old City', lat: 25.3150, lng: 83.0150,
+    category: 'itms_camera', district: 'varanasi', severity: 'high',
+    description: 'Part of 200 new advanced camera installation in city. Covers old city area near Kotwali.',
+    violations: ['Wrong Side', 'No Entry', 'Helmet', 'No Parking'],
+    activeHours: '24/7', source: 'Amar Ujala May 2025', verified: true, lastUpdated: '2025-05'
+  },
+  {
+    id: 'vns-102', name: 'Adampur Crossing', lat: 25.3200, lng: 83.0350,
+    category: 'itms_camera', district: 'varanasi', severity: 'medium',
+    description: 'Intersection with new camera coverage as part of 200-camera expansion project.',
+    violations: ['Red Light', 'Helmet', 'Speed'],
+    activeHours: '24/7', source: 'Amar Ujala May 2025', verified: true, lastUpdated: '2025-05'
+  },
+  {
+    id: 'vns-103', name: 'Panchkroshi Road - Lamhi', lat: 25.2500, lng: 82.9750,
+    category: 'community_reported', district: 'varanasi', severity: 'medium',
+    description: 'Near birthplace of Premchand. Mobile patrol and random checking reported on this stretch.',
+    violations: ['Helmet', 'Speed', 'Documents'],
+    activeHours: 'Random', source: 'Community Reports', verified: false, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-104', name: 'Madanpura', lat: 25.3080, lng: 83.0170,
+    category: 'community_reported', district: 'varanasi', severity: 'low',
+    description: 'Dense old city area. Occasional traffic police presence. Wrong-side driving and helmet checking.',
+    violations: ['Wrong Side', 'Helmet', 'No Entry'],
+    activeHours: '10AM-6PM', source: 'Community Reports', verified: false, lastUpdated: '2026-12'
+  },
+  {
+    id: 'vns-105', name: 'Khajuri Tiraha', lat: 25.3540, lng: 82.9460,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'high',
+    description: 'Near Ring Road junction. Under active monitoring. Regular checking for heavy vehicles and permits.',
+    violations: ['Overloading', 'Permit', 'Fitness', 'Speed'],
+    activeHours: '24/7', source: 'Amar Ujala Feb 2025 / Highway Reports', verified: true, lastUpdated: '2025-02'
   }
 ];

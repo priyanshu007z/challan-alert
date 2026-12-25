@@ -380,13 +380,30 @@
       var controller = new AbortController();
       currentAbort = controller;
 
-      var bbox = '82.5,24.5,84.0,26.0';
-      var url = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
-        encodeURIComponent(query) + '&viewbox=' + bbox +
-        '&bounded=0&limit=5&countrycodes=in&addressdetails=1';
+      var localUrl = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
+        encodeURIComponent(query + ' Varanasi Uttar Pradesh') +
+        '&limit=5&countrycodes=in&addressdetails=1';
 
-      return fetch(url, { signal: controller.signal, headers: { 'Accept-Language': 'en,hi' } })
+      var broadUrl = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
+        encodeURIComponent(query + ' Uttar Pradesh India') +
+        '&limit=5&countrycodes=in&addressdetails=1';
+
+      var globalUrl = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
+        encodeURIComponent(query) +
+        '&limit=5&countrycodes=in&addressdetails=1';
+
+      var opts = { signal: controller.signal, headers: { 'Accept-Language': 'en,hi' } };
+
+      return fetch(localUrl, opts)
         .then(function(r) { return r.json(); })
+        .then(function(results) {
+          if (results && results.length > 0) return results;
+          return fetch(broadUrl, opts).then(function(r) { return r.json(); });
+        })
+        .then(function(results) {
+          if (results && results.length > 0) return results;
+          return fetch(globalUrl, opts).then(function(r) { return r.json(); });
+        })
         .catch(function() { return []; });
     }
 
