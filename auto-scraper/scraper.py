@@ -886,21 +886,25 @@ def pick_areas(memory, n=4):
     queued = memory.next_areas(n // 2)
     areas.extend([(a, _guess_state(a)) for a in queued])
 
-    # 2. Then: rotate through all states and cities
+    # 2. Then: rotate through cities that have a matching district configured
     all_cities = []
     for state, cities in INDIA_STATES.items():
         for city in cities:
+            district_id = city.lower().replace(' ', '_')
+            if district_id not in VALID_DISTRICTS:
+                continue
             if city.lower() not in memory.data['searched']:
                 all_cities.append((city, state))
     random.shuffle(all_cities)
     areas.extend(all_cities[:n - len(areas)])
 
-    # 3. If still room: revisit productive areas (they may have new spots)
+    # 3. If still room: revisit productive areas (only configured districts)
     if len(areas) < n:
         for pa in memory.data['productive_areas']:
             if len(areas) >= n:
                 break
-            areas.append((pa, _guess_state(pa)))
+            if pa.lower().replace(' ', '_') in VALID_DISTRICTS:
+                areas.append((pa, _guess_state(pa)))
 
     # 4. Highways
     if len(areas) < n:
