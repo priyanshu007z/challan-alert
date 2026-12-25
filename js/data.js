@@ -2766,5 +2766,14 @@ const CHALLAN_SPOTS = [
     description: '91km Gorakhpur Link Expressway connecting Gorakhpur to Purvanchal Expressway. Speed cameras along the route.',
     violations: ['Speed', 'Lane Discipline', 'No FASTag'],
     activeHours: '24/7', source: 'UPEIDA', verified: true, lastUpdated: '2026-12'
+  },
+
+  // ===== AI Agent auto-discovered (2026-12-25 08:42) =====
+  {
+    id: 'gzb-005', name: 'Ghaziabad - Ghaziabad', lat: 28.6712, lng: 77.4120,
+    category: 'itms_camera', district: 'ghaziabad', severity: 'high',
+    description: '<a href="https://news.google.com/rss/articles/CBMi5gFBVV95cUxQa0FabFJTc2NrNHlRQ0pQQUdYbVNRamxvMjM5NjVRcjBlckl1YmJkYUVLa3gzVFpDaHdJaWNDQTl5SENlZWtuU3M3eklMY2cwR2tZWHBFVnBfZnBteHpiS1dOUVpGeFhxNnBJaUE0TnVsUVFFWWtJbEVHRTUycVp1c3lVak9xTWRFdVdtX3NPM252MUNk',
+    violations: ['Helmet', 'Documents', 'Parking'],
+    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
   }
 ];
