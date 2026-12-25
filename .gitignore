@@ -1,0 +1,8 @@
+.env
+auto-scraper/.env
+auto-scraper/logs/
+auto-scraper/memory.json
+auto-scraper/venv/
+__pycache__/
+*.pyc
+node_modules/
