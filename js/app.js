@@ -93,18 +93,32 @@
   };
 
   // ---- INIT ----
+  function setLoadProgress(pct, text) {
+    var bar = document.getElementById('loadingBar');
+    var lt = document.getElementById('loadingText');
+    if (bar) bar.style.width = pct + '%';
+    if (lt && text) lt.textContent = text;
+  }
+
   function init() {
+    setLoadProgress(10, 'Initializing map...');
     initMap();
+    setLoadProgress(25, 'Loading ' + CHALLAN_SPOTS.length + ' spots...');
     initMarkers();
+    setLoadProgress(50, 'Building sidebar...');
     initSidebar();
+    setLoadProgress(60, 'Setting up controls...');
     initControls();
     initSearch();
+    setLoadProgress(75, 'Loading settings...');
     initSettings();
     initReport();
     initDriveMode();
+    setLoadProgress(90, 'Starting GPS...');
     initGPS();
     initRouteChecker();
     updateSpotList();
+    setLoadProgress(100, 'Loaded ' + CHALLAN_SPOTS.length + ' spots across ' + Object.keys(DISTRICTS).length + ' districts');
 
     var lt = document.getElementById('loadingText');
     if (lt) lt.textContent = 'Loaded ' + CHALLAN_SPOTS.length + ' challan spots across ' + Object.keys(DISTRICTS).length + ' districts';
