@@ -1352,5 +1352,218 @@ const CHALLAN_SPOTS = [
     description: 'Congestion point from PIB road corridor report. Traffic police checking common.',
     violations: ['Helmet', 'Documents', 'Overloading'],
     activeHours: '8AM-10PM', source: 'PIB / JICA Road Corridor Report', verified: true, lastUpdated: '2025-05'
+  },
+
+  // ============================================================
+  // VARANASI - ADDITIONAL MONITORED & HIDDEN SPOTS
+  // ============================================================
+  {
+    id: 'vns-071', name: 'Sankat Mochan Temple Area', lat: 25.2890, lng: 83.0040,
+    category: 'itms_camera', district: 'varanasi', severity: 'medium',
+    description: 'Part of 16-point command center monitoring. CCTV near Sankat Mochan temple for crowd and traffic surveillance.',
+    violations: ['No Parking', 'No Entry', 'Helmet'],
+    activeHours: '24/7', source: 'Amar Ujala - 16 Point Monitoring', verified: true, lastUpdated: '2025-01'
+  },
+  {
+    id: 'vns-072', name: 'Kal Bhairav Temple Area', lat: 25.3155, lng: 83.0135,
+    category: 'itms_camera', district: 'varanasi', severity: 'medium',
+    description: 'Command center monitored point near Kal Bhairav temple. Part of 16-point Mahakumbh monitoring.',
+    violations: ['No Parking', 'Wrong Side', 'No Entry'],
+    activeHours: '24/7', source: 'Amar Ujala - 16 Point Monitoring', verified: true, lastUpdated: '2025-01'
+  },
+  {
+    id: 'vns-073', name: 'Sonarpura', lat: 25.3130, lng: 83.0110,
+    category: 'itms_camera', district: 'varanasi', severity: 'medium',
+    description: 'Monitored from ICCC command center. Part of 16-point camera monitoring system.',
+    violations: ['Wrong Side', 'No Parking', 'Helmet'],
+    activeHours: '24/7', source: 'Amar Ujala - Command Center', verified: true, lastUpdated: '2025-01'
+  },
+  {
+    id: 'vns-074', name: 'Varanasi City Railway Station', lat: 25.3340, lng: 83.0190,
+    category: 'itms_camera', district: 'varanasi', severity: 'high',
+    description: 'Major railway station monitored from ICCC. Part of 16-point surveillance. Heavy e-rickshaw and auto checking.',
+    violations: ['No Parking', 'Overloading', 'Documents', 'Helmet'],
+    activeHours: '24/7', source: 'Amar Ujala - 16 Point Monitoring', verified: true, lastUpdated: '2025-01'
+  },
+  {
+    id: 'vns-075', name: 'Lahartara Chauraha', lat: 25.3570, lng: 82.9780,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'high',
+    description: 'Traffic Police Checking Post on DLW Road. Regular checking for helmets, documents, and commercial vehicles.',
+    violations: ['Helmet', 'Documents', 'Overloading', 'Permit'],
+    activeHours: '7AM-10PM', source: 'Mappls / Directory Listings', verified: true, lastUpdated: '2025-05'
+  },
+  {
+    id: 'vns-076', name: 'Parao - Mint House', lat: 25.3300, lng: 82.9950,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'medium',
+    description: 'Near old Mint area. Frequent police checking for two-wheelers. Hidden checking during evening hours.',
+    violations: ['Helmet', 'Documents', 'Triple Riding'],
+    activeHours: '9AM-9PM', source: 'Community Reports', verified: false, lastUpdated: '2025-05'
+  },
+  {
+    id: 'vns-077', name: 'Malviya Chowk - Lanka', lat: 25.2800, lng: 83.0045,
+    category: 'itms_camera', district: 'varanasi', severity: 'high',
+    description: 'Major intersection near Lanka. ICCC command center monitored. Heavy student and commuter traffic zone.',
+    violations: ['Helmet', 'Red Light', 'Triple Riding', 'Speed'],
+    activeHours: '24/7', source: 'Amar Ujala - 16 Point Monitoring', verified: true, lastUpdated: '2025-01'
+  },
+  {
+    id: 'vns-078', name: 'Cantt Railway Station Entrance', lat: 25.3178, lng: 82.9845,
+    category: 'itms_camera', district: 'varanasi', severity: 'high',
+    description: 'Varanasi Junction main entrance under ICCC surveillance. E-challan for no parking and wrong side. 16-point monitored location.',
+    violations: ['No Parking', 'Wrong Side', 'Overloading', 'Documents'],
+    activeHours: '24/7', source: 'Amar Ujala - 16 Point Monitoring', verified: true, lastUpdated: '2025-01'
+  },
+  {
+    id: 'vns-079', name: 'Teliabagh', lat: 25.2730, lng: 82.9950,
+    category: 'community_reported', district: 'varanasi', severity: 'medium',
+    description: 'Near BHU south campus area. Locals report hidden police checking behind trees and parked vehicles.',
+    violations: ['Helmet', 'Documents', 'Without License'],
+    activeHours: '10AM-6PM (random)', source: 'Community Reports', verified: false, lastUpdated: '2025-05'
+  },
+  {
+    id: 'vns-080', name: 'Sigra Stadium Road', lat: 25.3210, lng: 82.9935,
+    category: 'community_reported', district: 'varanasi', severity: 'medium',
+    description: 'Near Sigra Stadium. Mobile checking unit frequently parked here. Helmet and document checks.',
+    violations: ['Helmet', 'Speed', 'Documents'],
+    activeHours: '9AM-7PM', source: 'Community Reports', verified: false, lastUpdated: '2025-04'
+  },
+  {
+    id: 'vns-081', name: 'Nagwa - Lanka Road', lat: 25.2730, lng: 83.0010,
+    category: 'community_reported', district: 'varanasi', severity: 'medium',
+    description: 'Hidden checking near Nagwa between Lanka and Assi. Plain-clothes traffic police reported by students.',
+    violations: ['Helmet', 'Triple Riding', 'Without License'],
+    activeHours: '8AM-8PM', source: 'Community / Student Reports', verified: false, lastUpdated: '2025-05'
+  },
+  {
+    id: 'vns-082', name: 'Kamachha Crossing', lat: 25.3050, lng: 82.9950,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'medium',
+    description: 'Near Kamachha area. Traffic police stationed at junction during peak hours.',
+    violations: ['Helmet', 'Wrong Side', 'Red Light'],
+    activeHours: '8AM-9PM', source: 'Community Reports', verified: true, lastUpdated: '2025-04'
+  },
+  {
+    id: 'vns-083', name: 'Girja Ghar - Church Crossing', lat: 25.3140, lng: 82.9870,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'medium',
+    description: 'Near prominent church landmark. Regular checking post during morning and evening hours.',
+    violations: ['Helmet', 'Documents', 'No Parking'],
+    activeHours: '8AM-8PM', source: 'Community Reports', verified: true, lastUpdated: '2025-03'
+  },
+  {
+    id: 'vns-084', name: 'Jagatganj - Mint House Road', lat: 25.3270, lng: 82.9990,
+    category: 'community_reported', district: 'varanasi', severity: 'low',
+    description: 'Narrow road with occasional mobile checking. Speed trap reported on straight stretch.',
+    violations: ['Speed', 'Helmet', 'Wrong Side'],
+    activeHours: 'Random', source: 'Community Reports', verified: false, lastUpdated: '2025-04'
+  },
+  {
+    id: 'vns-085', name: 'Ravindrapuri Crossing', lat: 25.2960, lng: 82.9970,
+    category: 'police_checkpoint', district: 'varanasi', severity: 'medium',
+    description: 'Near Ravindrapuri colony. Traffic police checking common on this busy residential road.',
+    violations: ['Helmet', 'Documents', 'Triple Riding'],
+    activeHours: '9AM-7PM', source: 'Community Reports', verified: true, lastUpdated: '2025-04'
+  },
+
+  // ============================================================
+  // SONBHADRA - ADDITIONAL SPOTS
+  // ============================================================
+  {
+    id: 'snb-005', name: 'Badhouli Chowk - Robertsganj', lat: 24.6900, lng: 83.0600,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'high',
+    description: 'Police assistance center with 24-hour CCTV surveillance. Watching for suspicious vehicles and traffic violations.',
+    violations: ['Helmet', 'Documents', 'Suspicious Vehicle'],
+    activeHours: '24/7', source: 'Newstrack - Police Assistance Center', verified: true, lastUpdated: '2025-11'
+  },
+  {
+    id: 'snb-006', name: 'Churk Mod - SP Crossing', lat: 24.7850, lng: 82.9800,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'medium',
+    description: 'Near SP office crossing at Churk turn. Road safety checkpoints and awareness drives held here.',
+    violations: ['Helmet', 'Documents', 'Wrong Side'],
+    activeHours: '8AM-8PM', source: 'Newstrack - Road Safety Drive', verified: true, lastUpdated: '2025-10'
+  },
+  {
+    id: 'snb-007', name: 'Medical College Road - Robertsganj', lat: 24.6980, lng: 83.0700,
+    category: 'mobile_patrol', district: 'sonbhadra', severity: 'medium',
+    description: 'Mobile checking zone. Black film and modification checks. Scorpio challaned here for black film.',
+    violations: ['Tinted Glass', 'Modified Vehicle', 'Documents'],
+    activeHours: 'Random', source: 'Newstrack Nov 2026', verified: true, lastUpdated: '2026-11'
+  },
+  {
+    id: 'snb-008', name: 'Myorpur Crossing', lat: 24.5700, lng: 82.7600,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'medium',
+    description: 'Town crossing with periodic traffic enforcement. Document checking for heavy vehicles.',
+    violations: ['Documents', 'Overloading', 'Helmet'],
+    activeHours: '8AM-6PM', source: 'Community Reports', verified: false, lastUpdated: '2025-04'
+  },
+  {
+    id: 'snb-009', name: 'Dudhi Town', lat: 24.3500, lng: 83.2600,
+    category: 'police_checkpoint', district: 'sonbhadra', severity: 'low',
+    description: 'Small town crossing. Occasional police checking during festivals and elections.',
+    violations: ['Helmet', 'Documents'],
+    activeHours: 'Occasional', source: 'Community Reports', verified: false, lastUpdated: '2025-03'
+  },
+
+  // ============================================================
+  // CHANDAULI - ADDITIONAL SPOTS
+  // ============================================================
+  {
+    id: 'chn-005', name: 'Sakaldiha Town', lat: 25.3300, lng: 83.3200,
+    category: 'police_checkpoint', district: 'chandauli', severity: 'medium',
+    description: 'Town center checkpoint. Part of district-wide zero fatality campaign.',
+    violations: ['Helmet', 'Documents', 'Overloading'],
+    activeHours: '8AM-8PM', source: 'Patrika - Zero Fatality Drive', verified: true, lastUpdated: '2025-05'
+  },
+  {
+    id: 'chn-006', name: 'NH-19 Mughalsarai Flyover', lat: 25.2800, lng: 83.1200,
+    category: 'speed_camera', district: 'chandauli', severity: 'high',
+    description: 'Speed monitoring on the flyover. Highway patrol and speed radar reported.',
+    violations: ['Speed', 'Lane Violation'],
+    activeHours: '24/7', source: 'Highway Reports', verified: true, lastUpdated: '2025-04'
+  },
+
+  // ============================================================
+  // JAUNPUR - ADDITIONAL SPOTS
+  // ============================================================
+  {
+    id: 'jnp-005', name: 'Mariahu Town', lat: 25.6200, lng: 82.5900,
+    category: 'police_checkpoint', district: 'jaunpur', severity: 'medium',
+    description: 'Town crossing on Jaunpur-Varanasi road. Regular checking post.',
+    violations: ['Helmet', 'Documents', 'Overloading'],
+    activeHours: '8AM-8PM', source: 'Community Reports', verified: true, lastUpdated: '2025-04'
+  },
+  {
+    id: 'jnp-006', name: 'Shahganj Crossing', lat: 25.8300, lng: 82.5700,
+    category: 'police_checkpoint', district: 'jaunpur', severity: 'medium',
+    description: 'Major crossing in Shahganj town. Regular traffic enforcement.',
+    violations: ['Helmet', 'Documents', 'Speed'],
+    activeHours: '8AM-9PM', source: 'Community Reports', verified: true, lastUpdated: '2025-04'
+  },
+
+  // ============================================================
+  // MIRZAPUR - ADDITIONAL SPOTS
+  // ============================================================
+  {
+    id: 'mzp-006', name: 'Ahraura Town', lat: 25.0200, lng: 83.0300,
+    category: 'police_checkpoint', district: 'mirzapur', severity: 'medium',
+    description: 'Town center checkpoint on Mirzapur-Robertsganj road. Vehicle document checking.',
+    violations: ['Helmet', 'Documents', 'Overloading'],
+    activeHours: '8AM-6PM', source: 'Community Reports', verified: false, lastUpdated: '2025-04'
+  },
+
+  // ============================================================
+  // GHAZIPUR - ADDITIONAL SPOTS
+  // ============================================================
+  {
+    id: 'gzp-004', name: 'Mohammadabad Town', lat: 25.6100, lng: 83.6800,
+    category: 'police_checkpoint', district: 'ghazipur', severity: 'medium',
+    description: 'Town crossing. Part of Varanasi range road safety campaign. Regular checking.',
+    violations: ['Helmet', 'Documents', 'Speed'],
+    activeHours: '8AM-8PM', source: 'District Police Reports', verified: true, lastUpdated: '2025-04'
+  },
+  {
+    id: 'gzp-005', name: 'Saidpur Town', lat: 25.5600, lng: 83.5200,
+    category: 'police_checkpoint', district: 'ghazipur', severity: 'low',
+    description: 'Small town checking post on Ghazipur-Varanasi road.',
+    violations: ['Helmet', 'Documents'],
+    activeHours: '9AM-6PM', source: 'Community Reports', verified: false, lastUpdated: '2025-03'
   }
 ];

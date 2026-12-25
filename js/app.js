@@ -358,30 +358,145 @@
 
   // ---- SEARCH ----
   function initSearch() {
-    function handleSearch(query) {
-      query = query.toLowerCase().trim();
-      if (!query) {
-        filterAndShowMarkers();
-        return;
-      }
+    var searchResults = document.getElementById('searchResults');
+    var geocodeTimer;
+    var currentAbort = null;
 
-      state.markerCluster.clearLayers();
-      state.filteredSpots = [];
-
+    function searchSpots(query) {
+      var results = [];
       state.markers.forEach(function(marker) {
         var spot = marker.spotData;
         var match = spot.name.toLowerCase().includes(query) ||
                     spot.description.toLowerCase().includes(query) ||
                     spot.district.toLowerCase().includes(query) ||
                     (spot.violations && spot.violations.some(function(v) { return v.toLowerCase().includes(query); }));
-
-        if (match) {
-          state.markerCluster.addLayer(marker);
-          state.filteredSpots.push(spot);
-        }
+        if (match) results.push(spot);
       });
+      return results;
+    }
 
-      updateSpotList();
+    function geocodeSearch(query) {
+      if (currentAbort) currentAbort.abort();
+      var controller = new AbortController();
+      currentAbort = controller;
+
+      var bbox = '82.5,24.5,84.0,26.0';
+      var url = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
+        encodeURIComponent(query) + '&viewbox=' + bbox +
+        '&bounded=0&limit=5&countrycodes=in&addressdetails=1';
+
+      return fetch(url, { signal: controller.signal, headers: { 'Accept-Language': 'en,hi' } })
+        .then(function(r) { return r.json(); })
+        .catch(function() { return []; });
+    }
+
+    function renderResults(spotResults, placeResults, query) {
+      if (!query) { searchResults.classList.remove('open'); return; }
+
+      var html = '';
+
+      if (spotResults.length > 0) {
+        html += '<div class="search-results-section">Challan Spots</div>';
+        spotResults.slice(0, 5).forEach(function(spot) {
+          var cat = getCategoryById(spot.category);
+          html += '<div class="search-result-item" data-type="spot" data-id="' + spot.id + '">' +
+            '<div class="search-result-icon" style="background:' + cat.color + '"><i class="fa-solid ' + cat.icon + '"></i></div>' +
+            '<div class="search-result-info">' +
+              '<div class="search-result-name">' + spot.name + '</div>' +
+              '<div class="search-result-meta">' + cat.label + ' &middot; ' + spot.district + '</div>' +
+            '</div></div>';
+        });
+      }
+
+      if (placeResults && placeResults.length > 0) {
+        html += '<div class="search-results-section">Places</div>';
+        placeResults.forEach(function(place) {
+          var icon = 'fa-location-dot';
+          var color = '#3b82f6';
+          if (place.type === 'university' || place.type === 'college' || place.type === 'school') { icon = 'fa-graduation-cap'; color = '#8b5cf6'; }
+          else if (place.type === 'hospital' || place.type === 'clinic') { icon = 'fa-hospital'; color = '#ef4444'; }
+          else if (place.type === 'bus_station' || place.type === 'station') { icon = 'fa-bus'; color = '#f59e0b'; }
+          else if (place.type === 'place_of_worship' || place.type === 'temple') { icon = 'fa-place-of-worship'; color = '#ec4899'; }
+
+          var shortName = place.display_name.split(',').slice(0, 3).join(', ');
+          html += '<div class="search-result-item" data-type="place" data-lat="' + place.lat + '" data-lng="' + place.lon + '" data-name="' + place.display_name.replace(/"/g, '&quot;') + '">' +
+            '<div class="search-result-icon" style="background:' + color + '"><i class="fa-solid ' + icon + '"></i></div>' +
+            '<div class="search-result-info">' +
+              '<div class="search-result-name">' + (place.name || shortName) + '</div>' +
+              '<div class="search-result-meta">' + shortName + '</div>' +
+            '</div></div>';
+        });
+      }
+
+      if (!html) {
+        html = '<div class="search-no-results"><i class="fa-solid fa-magnifying-glass" style="margin-right:6px"></i>No results for "' + query + '"</div>';
+      }
+
+      searchResults.innerHTML = html;
+      searchResults.classList.add('open');
+
+      searchResults.querySelectorAll('.search-result-item').forEach(function(item) {
+        item.addEventListener('click', function() {
+          var type = this.dataset.type;
+          if (type === 'spot') {
+            var spotId = this.dataset.id;
+            var spot = CHALLAN_SPOTS.find(function(s) { return s.id === spotId; });
+            if (spot) {
+              state.map.setView([spot.lat, spot.lng], 16, { animate: true });
+              var marker = state.markers.find(function(m) { return m.spotData.id === spotId; });
+              if (marker) {
+                state.markerCluster.zoomToShowLayer(marker, function() { marker.openPopup(); });
+              }
+            }
+          } else {
+            var lat = parseFloat(this.dataset.lat);
+            var lng = parseFloat(this.dataset.lng);
+            var name = this.dataset.name;
+            state.map.setView([lat, lng], 16, { animate: true });
+
+            if (state._searchMarker) state.map.removeLayer(state._searchMarker);
+            var searchIcon = L.divIcon({
+              className: '',
+              html: '<div style="width:32px;height:32px;background:#3b82f6;border-radius:50%;border:3px solid white;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.4)"><i class="fa-solid fa-location-dot" style="color:white;font-size:14px"></i></div>',
+              iconSize: [32, 32], iconAnchor: [16, 16]
+            });
+            state._searchMarker = L.marker([lat, lng], { icon: searchIcon }).addTo(state.map);
+            state._searchMarker.bindPopup('<div style="padding:8px;color:#333;font-size:13px"><strong>' + (name.split(',')[0]) + '</strong><br><span style="font-size:11px;color:#666">' + name.split(',').slice(1,3).join(',') + '</span></div>').openPopup();
+          }
+
+          searchResults.classList.remove('open');
+          if (window.innerWidth < 769) {
+            document.getElementById('sidebar').classList.remove('open');
+          }
+        });
+      });
+    }
+
+    function handleSearch(query) {
+      query = query.trim();
+      var lc = query.toLowerCase();
+
+      if (!query) {
+        searchResults.classList.remove('open');
+        if (state._searchMarker) { state.map.removeLayer(state._searchMarker); state._searchMarker = null; }
+        filterAndShowMarkers();
+        return;
+      }
+
+      var spotResults = searchSpots(lc);
+      filterAndShowMarkers();
+
+      renderResults(spotResults, null, query);
+      if (spotResults.length > 0) {
+        searchResults.innerHTML += '<div class="search-loading"><i class="fa-solid fa-spinner fa-spin"></i> Searching places...</div>';
+      }
+
+      clearTimeout(geocodeTimer);
+      geocodeTimer = setTimeout(function() {
+        geocodeSearch(query).then(function(places) {
+          renderResults(spotResults, places, query);
+        });
+      }, 400);
     }
 
     var debounceTimer;
@@ -392,6 +507,12 @@
 
     document.getElementById('searchInput').addEventListener('input', debounceSearch);
     document.getElementById('searchInputMobile').addEventListener('input', debounceSearch);
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.search-container')) {
+        searchResults.classList.remove('open');
+      }
+    });
   }
 
   // ---- GPS ----
