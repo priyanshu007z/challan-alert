@@ -20,6 +20,7 @@ How it thinks:
 
 import os
 import re
+import sys
 import json
 import time
 import math
@@ -983,7 +984,49 @@ def run_cycle(memory):
 # ENTRY
 # ============================================================
 
+def gh_sync_memory(mem):
+    """Sync memory to/from GitHub so it persists between Actions runs."""
+    mem_path = 'auto-scraper/memory.json'
+    try:
+        g = Github(GITHUB_TOKEN)
+        repo = g.get_repo(GITHUB_REPO)
+        # Try to read existing memory from repo
+        try:
+            fc = repo.get_contents(mem_path, ref=GITHUB_BRANCH)
+            remote_data = json.loads(fc.decoded_content.decode('utf-8'))
+            # Merge: keep whichever has more data
+            if remote_data.get('cycle', 0) > mem.data.get('cycle', 0):
+                mem.data = remote_data
+                mem.save()
+                log.info(f'Loaded memory from GitHub: {mem.data["cycle"]} cycles')
+            return fc.sha
+        except Exception:
+            return None
+    except Exception as e:
+        log.debug(f'Memory sync read: {e}')
+        return None
+
+
+def gh_push_memory(mem):
+    """Push updated memory to GitHub."""
+    mem_path = 'auto-scraper/memory.json'
+    try:
+        g = Github(GITHUB_TOKEN)
+        repo = g.get_repo(GITHUB_REPO)
+        content = json.dumps(mem.data, indent=2, ensure_ascii=False)
+        try:
+            fc = repo.get_contents(mem_path, ref=GITHUB_BRANCH)
+            repo.update_file(mem_path, 'Agent memory update', content, fc.sha, branch=GITHUB_BRANCH)
+        except Exception:
+            repo.create_file(mem_path, 'Agent memory init', content, branch=GITHUB_BRANCH)
+        log.info('Memory synced to GitHub')
+    except Exception as e:
+        log.debug(f'Memory push: {e}')
+
+
 def main():
+    once_mode = '--once' in sys.argv
+
     print(r"""
    _____ _           _ _               _    _           _
   / ____| |         | | |             | |  | |         | |
@@ -996,20 +1039,33 @@ def main():
 
     if not GITHUB_TOKEN:
         log.error('GITHUB_TOKEN not set!')
-        log.error('1. Go to https://github.com/settings/tokens')
-        log.error('2. Click "Generate new token (classic)"')
-        log.error('3. Select "repo" scope')
-        log.error('4. Copy the token')
-        log.error('5. Create .env file: GITHUB_TOKEN=ghp_your_token_here')
+        log.error('Set it as env var or in .env file')
         return
 
     mem = Memory()
+
+    # In Actions mode, load memory from GitHub repo
+    if once_mode:
+        gh_sync_memory(mem)
+
     log.info(f'Memory: {mem.data["cycle"]} cycles, {mem.data["total_found"]} spots found')
-    log.info(f'Repo: {GITHUB_REPO} | Interval: {CYCLE_INTERVAL}s')
+    log.info(f'Repo: {GITHUB_REPO} | Mode: {"single cycle" if once_mode else "forever"}')
     log.info(f'Coverage: {sum(len(v) for v in INDIA_STATES.values())} cities, {len(HIGHWAY_SEEDS)} highways')
     log.info(f'Explore queue: {len(mem.data["explore_queue"])} areas')
-    log.info('Running forever — press Ctrl+C to stop\n')
 
+    if once_mode:
+        # GitHub Actions mode: run ONE cycle and exit
+        log.info('Running single cycle (GitHub Actions mode)...\n')
+        try:
+            run_cycle(mem)
+        except Exception as e:
+            log.error(f'Error: {e}\n{traceback.format_exc()}')
+        gh_push_memory(mem)
+        log.info('Done. Next run will be triggered by GitHub Actions schedule.')
+        return
+
+    # Local mode: run forever
+    log.info('Running forever — press Ctrl+C to stop\n')
     while True:
         try:
             run_cycle(mem)
