@@ -470,7 +470,10 @@ def search_gnews(query, n=8):
         r = _session().get(
             f'https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-IN&gl=IN&ceid=IN:en', timeout=15)
         r.raise_for_status()
-        soup = BeautifulSoup(r.text, 'lxml')
+        try:
+            soup = BeautifulSoup(r.text, 'xml')
+        except Exception:
+            soup = BeautifulSoup(r.text, 'lxml')
         for item in soup.find_all('item')[:n]:
             t, l, d = item.find('title'), item.find('link'), item.find('description')
             if t and l:
@@ -621,20 +624,22 @@ def mk_id(district, existing_ids):
 
 
 def fmt_spot(s):
-    viols = ', '.join(f"'{v}'" for v in s['violations'])
+    viols = ', '.join("'" + v + "'" for v in s['violations'])
     desc = s['description'].replace("'", "\\'").replace('\n', ' ')[:250]
     name = s['name'].replace("'", "\\'")[:80]
-    return (
-        f"  {{\n"
-        f"    id: '{s['id']}', name: '{name}', lat: {s['lat']:.4f}, lng: {s['lng']:.4f},\n"
-        f"    category: '{s['category']}', district: '{s['district']}', severity: '{s['severity']}',\n"
-        f"    description: '{desc}',\n"
-        f"    violations: [{viols}],\n"
-        f"    activeHours: '{s.get('active_hours', 'Unknown')}', "
-        f"source: 'AI Agent {datetime.now().strftime(\"%b %Y\")}', "
-        f"verified: false, lastUpdated: '{datetime.now().strftime(\"%Y-%m\")}'\n"
-        f"  }}"
-    )
+    src_date = datetime.now().strftime('%b %Y')
+    upd_date = datetime.now().strftime('%Y-%m')
+    active = s.get('active_hours', 'Unknown')
+    lines = [
+        '  {',
+        "    id: '%s', name: '%s', lat: %.4f, lng: %.4f," % (s['id'], name, s['lat'], s['lng']),
+        "    category: '%s', district: '%s', severity: '%s'," % (s['category'], s['district'], s['severity']),
+        "    description: '%s'," % desc,
+        "    violations: [%s]," % viols,
+        "    activeHours: '%s', source: 'AI Agent %s', verified: false, lastUpdated: '%s'" % (active, src_date, upd_date),
+        '  }',
+    ]
+    return '\n'.join(lines)
 
 
 def gh_push(new_spots, content, sha):
