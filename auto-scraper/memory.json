@@ -1,7 +1,7 @@
 {
-  "cycle": 7,
+  "cycle": 8,
   "total_found": 4,
-  "last_run": "2026-12-25T23:56:15.173288",
+  "last_run": "2026-12-26T05:45:29.879085",
   "productive_queries": [],
   "productive_areas": [
     "Aurangabad",
@@ -36,7 +36,10 @@
     "gwalior": "2026-12-25T19:47:37.386192",
     "roorkee": "2026-12-25T23:55:56.956770",
     "gorakhpur": "2026-12-25T23:56:06.283943",
-    "dibrugarh": "2026-12-25T23:56:15.173273"
+    "dibrugarh": "2026-12-25T23:56:15.173273",
+    "mau": "2026-12-26T05:45:12.542539",
+    "vasco da gama": "2026-12-26T05:45:21.273412",
+    "sambalpur": "2026-12-26T05:45:29.879072"
   },
   "explore_queue": [],
   "discovered_cities": [],
