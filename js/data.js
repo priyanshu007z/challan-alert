@@ -2950,5 +2950,14 @@ const CHALLAN_SPOTS = [
     description: 'Delhi-Dehradun Expressway ANPR cameras linked to e-challans; 1,000+ fined for speeding in 2 days | Latest News Delhi Hindustan Times',
     violations: ['Speed', 'Documents'],
     activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
+  },
+
+  // ===== AI Agent auto-discovered (2026-12-27 05:36) =====
+  {
+    id: 'pun-001', name: 'Pune Challan Spot', lat: 18.5214, lng: 73.8545,
+    category: 'community_reported', district: 'pune', severity: 'high',
+    description: '17 Lakh Challans, Just 9% Recovery: Faulty E-challan Blitz on Mumbai-Pune Expressway Raises Alarm Moneylife',
+    violations: ['Traffic Violation'],
+    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
   }
 ];
