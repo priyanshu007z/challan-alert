@@ -1,7 +1,7 @@
 {
-  "cycle": 14,
+  "cycle": 15,
   "total_found": 6,
-  "last_run": "2026-12-27T18:52:43.809108",
+  "last_run": "2026-12-27T23:46:59.801826",
   "productive_queries": [],
   "productive_areas": [
     "Aurangabad",
@@ -61,16 +61,12 @@
     "dwarka": "2026-12-27T13:05:12.448830",
     "ballia": "2026-12-27T18:52:19.176111",
     "aligarh": "2026-12-27T18:52:35.155492",
-    "jorhat": "2026-12-27T18:52:43.809091"
+    "jorhat": "2026-12-27T18:52:43.809091",
+    "kanpur": "2026-12-27T23:46:38.286630",
+    "gandhinagar": "2026-12-27T23:46:49.249370",
+    "nellore": "2026-12-27T23:46:59.801814"
   },
-  "explore_queue": [
-    "in Ballia",
-    "challaninBallia",
-    "Kanpur",
-    "Sirsaganj",
-    "Tirwaganj",
-    "Hanuanganj"
-  ],
+  "explore_queue": [],
   "discovered_cities": [],
   "dead_urls": [],
   "query_scores": {},
