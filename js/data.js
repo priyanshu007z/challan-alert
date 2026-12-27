@@ -2959,5 +2959,14 @@ const CHALLAN_SPOTS = [
     description: '17 Lakh Challans, Just 9% Recovery: Faulty E-challan Blitz on Mumbai-Pune Expressway Raises Alarm Moneylife',
     violations: ['Traffic Violation'],
     activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
+  },
+
+  // ===== AI Agent auto-discovered (2026-12-27 18:52) =====
+  {
+    id: 'bla-002', name: 'Ballia Challan Spot', lat: 25.7557, lng: 84.1503,
+    category: 'red_light_camera', district: 'ballia', severity: 'high',
+    description: 'Checke-challanstatus inBalliaonline. View pending trafficchallans, pay fines easily, and stay compliant with traffic rules.',
+    violations: ['Helmet', 'Speed', 'Red Light', 'Documents', 'Drunk Driving', 'Parking', 'Seatbelt'],
+    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
   }
 ];
