@@ -1,7 +1,7 @@
 {
-  "cycle": 12,
+  "cycle": 13,
   "total_found": 5,
-  "last_run": "2026-12-27T05:36:53.131227",
+  "last_run": "2026-12-27T13:05:12.448847",
   "productive_queries": [],
   "productive_areas": [
     "Aurangabad",
@@ -53,12 +53,12 @@
     "ahmedabad": "2026-12-26T23:38:35.852367",
     "banda": "2026-12-27T05:36:25.359952",
     "pune": "2026-12-27T05:36:38.146194",
-    "hubli": "2026-12-27T05:36:53.131213"
+    "hubli": "2026-12-27T05:36:53.131213",
+    "lalitpur": "2026-12-27T13:04:52.179273",
+    "mathura": "2026-12-27T13:05:02.382053",
+    "dwarka": "2026-12-27T13:05:12.448830"
   },
-  "explore_queue": [
-    "online inBanda",
-    "in Banda"
-  ],
+  "explore_queue": [],
   "discovered_cities": [],
   "dead_urls": [],
   "query_scores": {},
