@@ -2977,5 +2977,14 @@ const CHALLAN_SPOTS = [
     description: 'Yamuna Expressway: Speed camera logs challan location as 0°N, 0°E; man fined ₹2,000 for driving 1 kmph above limit Livemint',
     violations: ['Speed'],
     activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
+  },
+
+  // ===== AI Agent auto-discovered (2026-12-28 16:32) =====
+  {
+    id: 'ddn-001', name: 'Dehradun Challan Spot', lat: 30.3256, lng: 78.0437,
+    category: 'anpr_camera', district: 'dehradun', severity: 'high',
+    description: 'Delhi-Dehradun Expressway ANPR cameras linked to e-challans; 1,000+ fined for speeding in 2 days | Latest News Delhi Hindustan Times',
+    violations: ['Speed', 'Documents'],
+    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
   }
 ];
