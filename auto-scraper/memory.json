@@ -1,7 +1,7 @@
 {
-  "cycle": 16,
-  "total_found": 7,
-  "last_run": "2026-12-28T06:12:53.006946",
+  "cycle": 17,
+  "total_found": 8,
+  "last_run": "2026-12-28T16:32:26.846271",
   "productive_queries": [],
   "productive_areas": [
     "Aurangabad",
@@ -9,7 +9,8 @@
     "New Delhi",
     "Pune",
     "Ballia",
-    "Mumbai"
+    "Mumbai",
+    "Dehradun"
   ],
   "good_sources": [
     "https://news.google.com/rss/articles/CBMigAJBVV95cUxPMG56a1gtMVVzZkVfNzlrcVUxdDFJbVlFWnpocjFIR3I4cTlqSS1mN0Y2cHlxbGZQQ01zeGY3OVBxYlhKeWN6QTB2NzA3YnBaeW1VekNKeHBWdHpWaHEtZmY3bmRGWEsyc0RfUmVHSm9XX1U2VzNUeWhVUXJOb3VNZVpfNUNLRjNxWU5qWjY1RGFXZ1NQd1NHZy1rTVo3S1dOdkt0TDZ2Vm5xRGF3azgzTjVaeE1GektabDl6OXVRMGxuVWxVb3RGRFhieU9WbEpFRThtUzRSTlE2YWl2UmVRS01ZaUZTY1RERDhMNi0wYnQ1SUdUY2dzVWw3R3dBSWRV0gGGAkFVX3lxTE1JZkU3QVhsUGlLaVUyZTVWUzlqT01lOFVfbjAzWXBPSEVFaW9IY0tqSHBJeUVhb3hsX084NTk3UVVZRXVXQ2lqb0JMeDlDV0NkN01WU3VycEdFZV90VUlVSTZXa3c5VnR6bWtvWWN1Q0ZEZ3V0dlAxUTd4aUxJU1Z4cFNCa3RNcDIwQUMtWm1BdllYVXNKb1Y4T2JOQU9oaFUyZ1drRDRjSDFnUGstcG4zUWdBU3kyaTdFZktIUng5SHBGMjBublNENnlVMkNfTTFtRUsyWHhYOUNFX04tODVob1JaQUliSXZ3OU1pd2lnZGlNenpST1c5YWdXSXN2UVNVTXpGeWc?oc=5",
@@ -69,7 +70,10 @@
     "nellore": "2026-12-27T23:46:59.801814",
     "mainpuri": "2026-12-28T06:12:08.183100",
     "farrukhabad": "2026-12-28T06:12:18.656675",
-    "mumbai": "2026-12-28T06:12:46.127200"
+    "mumbai": "2026-12-28T06:12:46.127200",
+    "dehradun": "2026-12-28T16:31:59.292753",
+    "rae bareli": "2026-12-28T16:32:17.163798",
+    "pilibhit": "2026-12-28T16:32:26.846256"
   },
   "explore_queue": [],
   "discovered_cities": [],
@@ -81,10 +85,11 @@
     "New Delhi": 1,
     "Pune": 1,
     "Ballia": 1,
-    "Mumbai": 1
+    "Mumbai": 1,
+    "Dehradun": 1
   },
   "best_engines": {
-    "gnews": 6,
+    "gnews": 7,
     "ddg": 1
   }
 }
