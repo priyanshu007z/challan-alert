@@ -2968,5 +2968,14 @@ const CHALLAN_SPOTS = [
     description: 'Checke-challanstatus inBalliaonline. View pending trafficchallans, pay fines easily, and stay compliant with traffic rules.',
     violations: ['Helmet', 'Speed', 'Red Light', 'Documents', 'Drunk Driving', 'Parking', 'Seatbelt'],
     activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
+  },
+
+  // ===== AI Agent auto-discovered (2026-12-28 06:12) =====
+  {
+    id: 'mum-001', name: 'Yamuna - Mumbai', lat: 19.0388, lng: 72.9098,
+    category: 'speed_camera', district: 'mumbai', severity: 'high',
+    description: 'Yamuna Expressway: Speed camera logs challan location as 0°N, 0°E; man fined ₹2,000 for driving 1 kmph above limit Livemint',
+    violations: ['Speed'],
+    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
   }
 ];
