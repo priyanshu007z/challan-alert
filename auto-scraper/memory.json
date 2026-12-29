@@ -1,7 +1,7 @@
 {
-  "cycle": 19,
+  "cycle": 20,
   "total_found": 9,
-  "last_run": "2026-12-29T09:28:30.182478",
+  "last_run": "2026-12-29T17:57:22.762039",
   "productive_queries": [],
   "productive_areas": [
     "Aurangabad",
@@ -80,7 +80,10 @@
     "erode": "2026-12-29T01:48:44.060911",
     "chennai": "2026-12-29T09:28:02.101743",
     "east delhi": "2026-12-29T09:28:20.885012",
-    "fatehpur": "2026-12-29T09:28:30.182464"
+    "fatehpur": "2026-12-29T09:28:30.182464",
+    "ajmer": "2026-12-29T17:57:03.158343",
+    "firozabad": "2026-12-29T17:57:12.456199",
+    "secunderabad": "2026-12-29T17:57:22.762026"
   },
   "explore_queue": [],
   "discovered_cities": [],
