@@ -2995,5 +2995,14 @@ const CHALLAN_SPOTS = [
     description: 'Yamuna Expressway: Speed camera logs challan location as 0°N, 0°E; man fined ₹2,000 for driving 1 kmph above limit Livemint',
     violations: ['Speed'],
     activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
+  },
+
+  // ===== AI Agent auto-discovered (2026-12-29 23:30) =====
+  {
+    id: 'hpr-001', name: 'Ghaziabad - Hapur', lat: 28.6981, lng: 77.6077,
+    category: 'itms_camera', district: 'hapur', severity: 'high',
+    description: 'ITMS trials begin in Ghaziabad, scooter rider without helmet gets first challan The Times of India',
+    violations: ['Helmet', 'Documents', 'Parking'],
+    activeHours: 'Unknown', source: 'AI Agent Dec 2026', verified: false, lastUpdated: '2026-12'
   }
 ];
