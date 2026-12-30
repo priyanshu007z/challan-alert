@@ -111,6 +111,7 @@ ${body}
 <p><a href="${BASE}">Challan Alert</a> · <a href="${BASE}city/">All cities</a> · <a href="${BASE}privacy-policy.html">Privacy policy</a> · Updated ${today}</p>
 </footer>
 </main>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "da8832565190471b84c652adddaf1d0a"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 `;
