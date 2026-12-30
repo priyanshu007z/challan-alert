@@ -135,6 +135,12 @@
       } else if (params.get('mode') === 'report') {
         setTimeout(function() { document.getElementById('btnReport').click(); }, 500);
       }
+      // Links from the city pages: ?lat=..&lng=..&z=..
+      var pLat = parseFloat(params.get('lat')), pLng = parseFloat(params.get('lng'));
+      if (isFinite(pLat) && isFinite(pLng) && state.map) {
+        var pZoom = parseInt(params.get('z'), 10);
+        state.map.setView([pLat, pLng], isFinite(pZoom) ? Math.min(Math.max(pZoom, 5), 19) : 17);
+      }
     }, 1200);
   }
 
